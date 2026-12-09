@@ -40,7 +40,7 @@ engine (src/engine.mjs): CSV → match → findings with "file row N" → totals
 ## Setup (Windows, macOS or Linux; Node 20+)
 
 ```sh
-git clone <repo-url> gst-recon-agent && cd gst-recon-agent
+git clone https://github.com/Rithish-2914/gst-recon-agent.git && cd gst-recon-agent
 npm install
 cp .env.example .env            # then put at least one model API key in .env
 npx -y @truefoundry/trueforge@0.185.1     # terminal 1: TrueForge on http://localhost:8790
