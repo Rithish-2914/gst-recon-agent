@@ -1,0 +1,37 @@
+{
+  "case": "04-value-mismatch",
+  "description": "Taxable value or tax differs by more than ₹1.",
+  "status": "ok",
+  "counts": {
+    "MATCHED": 16,
+    "VALUE_MISMATCH": 4
+  },
+  "totals": {
+    "itc_in_books": 431488.82,
+    "eligible_itc": 313607,
+    "itc_at_risk": 117881.82,
+    "itc_not_in_books": 0
+  },
+  "rows": [
+    {
+      "file": "purchase_register.csv",
+      "row": 6,
+      "status": "VALUE_MISMATCH"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 8,
+      "status": "VALUE_MISMATCH"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 9,
+      "status": "VALUE_MISMATCH"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 17,
+      "status": "VALUE_MISMATCH"
+    }
+  ]
+}

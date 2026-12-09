@@ -1,0 +1,32 @@
+{
+  "case": "03-missing-in-register",
+  "description": "Three invoices on the portal were never booked.",
+  "status": "ok",
+  "counts": {
+    "MATCHED": 17,
+    "MISSING_IN_REGISTER": 3
+  },
+  "totals": {
+    "itc_in_books": 331377.01,
+    "eligible_itc": 331377.01,
+    "itc_at_risk": 0,
+    "itc_not_in_books": 58682.84
+  },
+  "rows": [
+    {
+      "file": "gstr2b.csv",
+      "row": 2,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 14,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 16,
+      "status": "MISSING_IN_REGISTER"
+    }
+  ]
+}

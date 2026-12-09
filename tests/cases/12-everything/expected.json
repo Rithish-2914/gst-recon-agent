@@ -1,0 +1,118 @@
+{
+  "case": "12-everything",
+  "description": "60 invoices with every kind of problem at once.",
+  "status": "ok",
+  "counts": {
+    "MATCHED": 46,
+    "INVALID_GSTIN": 2,
+    "MISSING_IN_2B": 4,
+    "INCOMPLETE_ROW": 1,
+    "VALUE_MISMATCH": 4,
+    "DUPLICATE_IN_REGISTER": 2,
+    "MISSING_IN_REGISTER": 5,
+    "DUPLICATE_IN_2B": 1
+  },
+  "totals": {
+    "itc_in_books": 1240406.02,
+    "eligible_itc": 968761.04,
+    "itc_at_risk": 271644.98,
+    "itc_not_in_books": 176794.52
+  },
+  "rows": [
+    {
+      "file": "purchase_register.csv",
+      "row": 3,
+      "status": "INVALID_GSTIN"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 7,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 9,
+      "status": "INCOMPLETE_ROW"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 12,
+      "status": "VALUE_MISMATCH"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 24,
+      "status": "VALUE_MISMATCH"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 33,
+      "status": "INVALID_GSTIN"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 35,
+      "status": "DUPLICATE_IN_REGISTER"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 41,
+      "status": "VALUE_MISMATCH"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 43,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 46,
+      "status": "VALUE_MISMATCH"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 49,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 52,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 56,
+      "status": "DUPLICATE_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 16,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 26,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 42,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 44,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 45,
+      "status": "DUPLICATE_IN_2B"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 57,
+      "status": "MISSING_IN_REGISTER"
+    }
+  ]
+}

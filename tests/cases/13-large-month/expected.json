@@ -1,0 +1,256 @@
+{
+  "case": "13-large-month",
+  "description": "A large month (400 invoices).",
+  "status": "ok",
+  "counts": {
+    "MATCHED": 359,
+    "MISSING_IN_2B": 20,
+    "INVALID_GSTIN": 3,
+    "VALUE_MISMATCH": 8,
+    "DUPLICATE_IN_REGISTER": 3,
+    "MISSING_IN_REGISTER": 13
+  },
+  "totals": {
+    "itc_in_books": 8175240.69,
+    "eligible_itc": 7485356.68,
+    "itc_at_risk": 689884.01,
+    "itc_not_in_books": 324189.9
+  },
+  "rows": [
+    {
+      "file": "purchase_register.csv",
+      "row": 3,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 14,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 17,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 45,
+      "status": "INVALID_GSTIN"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 96,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 99,
+      "status": "VALUE_MISMATCH"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 127,
+      "status": "VALUE_MISMATCH"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 130,
+      "status": "VALUE_MISMATCH"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 159,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 165,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 190,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 191,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 192,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 194,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 200,
+      "status": "VALUE_MISMATCH"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 206,
+      "status": "VALUE_MISMATCH"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 212,
+      "status": "DUPLICATE_IN_REGISTER"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 213,
+      "status": "VALUE_MISMATCH"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 224,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 236,
+      "status": "INVALID_GSTIN"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 246,
+      "status": "DUPLICATE_IN_REGISTER"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 248,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 249,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 250,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 253,
+      "status": "VALUE_MISMATCH"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 261,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 277,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 285,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 315,
+      "status": "INVALID_GSTIN"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 317,
+      "status": "DUPLICATE_IN_REGISTER"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 323,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 334,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 368,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 379,
+      "status": "VALUE_MISMATCH"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 5,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 45,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 67,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 98,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 199,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 215,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 223,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 248,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 255,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 274,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 297,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 303,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 334,
+      "status": "MISSING_IN_REGISTER"
+    }
+  ]
+}

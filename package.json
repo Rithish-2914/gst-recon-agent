@@ -1,0 +1,23 @@
+{
+  "name": "gst-recon-agent",
+  "version": "0.1.0",
+  "description": "GST input-tax-credit reconciliation agent on TrueForge: purchase register vs GSTR-2B, every figure traced to its source row, human approval before anything is sent or recorded.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "setup": "node scripts/setup-trueforge.mjs",
+    "test": "node scripts/run-tests.mjs",
+    "gen": "node scripts/gen-cases.mjs",
+    "test:agent": "node scripts/run-agent-tests.mjs",
+    "agent": "node scripts/run-agent.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "^4.6.7"
+  }
+}

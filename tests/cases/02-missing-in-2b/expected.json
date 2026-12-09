@@ -1,0 +1,37 @@
+{
+  "case": "02-missing-in-2b",
+  "description": "Four suppliers have not filed their invoices.",
+  "status": "ok",
+  "counts": {
+    "MATCHED": 16,
+    "MISSING_IN_2B": 4
+  },
+  "totals": {
+    "itc_in_books": 405087.22,
+    "eligible_itc": 282161.78,
+    "itc_at_risk": 122925.44,
+    "itc_not_in_books": 0
+  },
+  "rows": [
+    {
+      "file": "purchase_register.csv",
+      "row": 4,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 11,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 15,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 19,
+      "status": "MISSING_IN_2B"
+    }
+  ]
+}

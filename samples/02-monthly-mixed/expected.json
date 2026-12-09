@@ -1,0 +1,60 @@
+{
+  "case": "02-monthly-mixed",
+  "description": "A typical month: 45 invoices with the usual mix of problems.",
+  "status": "ok",
+  "counts": {
+    "MATCHED": 38,
+    "MISSING_IN_2B": 3,
+    "DUPLICATE_IN_REGISTER": 1,
+    "VALUE_MISMATCH": 2,
+    "MISSING_IN_REGISTER": 2
+  },
+  "totals": {
+    "itc_in_books": 712360.26,
+    "eligible_itc": 639715.37,
+    "itc_at_risk": 72644.89,
+    "itc_not_in_books": 41788.51
+  },
+  "rows": [
+    {
+      "file": "purchase_register.csv",
+      "row": 7,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 14,
+      "status": "DUPLICATE_IN_REGISTER"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 21,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 33,
+      "status": "VALUE_MISMATCH"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 35,
+      "status": "VALUE_MISMATCH"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 45,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 14,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 33,
+      "status": "MISSING_IN_REGISTER"
+    }
+  ]
+}

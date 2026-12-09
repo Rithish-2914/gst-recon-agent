@@ -1,0 +1,22 @@
+{
+  "case": "05-rounding-tolerance",
+  "description": "Differences under ₹1 are matches; one over ₹1 is not.",
+  "status": "ok",
+  "counts": {
+    "MATCHED": 19,
+    "VALUE_MISMATCH": 1
+  },
+  "totals": {
+    "itc_in_books": 423963.54,
+    "eligible_itc": 407130.96,
+    "itc_at_risk": 16832.58,
+    "itc_not_in_books": 0
+  },
+  "rows": [
+    {
+      "file": "purchase_register.csv",
+      "row": 7,
+      "status": "VALUE_MISMATCH"
+    }
+  ]
+}

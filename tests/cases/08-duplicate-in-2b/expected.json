@@ -1,0 +1,33 @@
+{
+  "case": "08-duplicate-in-2b",
+  "description": "Supplier reported the same invoice twice.",
+  "status": "ok",
+  "counts": {
+    "MATCHED": 19,
+    "MISSING_IN_2B": 1,
+    "DUPLICATE_IN_2B": 2
+  },
+  "totals": {
+    "itc_in_books": 346414.31,
+    "eligible_itc": 334784.33,
+    "itc_at_risk": 11629.98,
+    "itc_not_in_books": 0
+  },
+  "rows": [
+    {
+      "file": "purchase_register.csv",
+      "row": 3,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 14,
+      "status": "DUPLICATE_IN_2B"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 15,
+      "status": "DUPLICATE_IN_2B"
+    }
+  ]
+}

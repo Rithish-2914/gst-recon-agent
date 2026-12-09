@@ -1,0 +1,6 @@
+{
+  "case": "15-stop-wrong-file",
+  "description": "A bank statement was uploaded instead of GSTR-2B: the agent must stop.",
+  "status": "stopped",
+  "reason_contains": "has no column for"
+}

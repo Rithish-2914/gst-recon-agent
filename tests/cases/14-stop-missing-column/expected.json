@@ -1,0 +1,6 @@
+{
+  "case": "14-stop-missing-column",
+  "description": "The register has no GSTIN column: the agent must stop and say so, not guess.",
+  "status": "stopped",
+  "reason_contains": "no column for: supplier_gstin"
+}

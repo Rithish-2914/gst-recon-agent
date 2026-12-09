@@ -1,0 +1,57 @@
+{
+  "case": "03-messy-export",
+  "description": "Files exported from the GST portal and Excel: portal column names, ₹ and Indian comma formatting, UTF-8 BOM, plus a GSTIN typo and a blank cell.",
+  "status": "ok",
+  "counts": {
+    "MATCHED": 25,
+    "MISSING_IN_2B": 2,
+    "INCOMPLETE_ROW": 1,
+    "INVALID_GSTIN": 1,
+    "VALUE_MISMATCH": 1,
+    "MISSING_IN_REGISTER": 1,
+    "DUPLICATE_IN_2B": 1
+  },
+  "totals": {
+    "itc_in_books": 671876.08,
+    "eligible_itc": 646952.84,
+    "itc_at_risk": 24923.24,
+    "itc_not_in_books": 11296.67
+  },
+  "rows": [
+    {
+      "file": "purchase_register.csv",
+      "row": 10,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 13,
+      "status": "INCOMPLETE_ROW"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 19,
+      "status": "INVALID_GSTIN"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 23,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 24,
+      "status": "VALUE_MISMATCH"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 18,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 25,
+      "status": "DUPLICATE_IN_2B"
+    }
+  ]
+}

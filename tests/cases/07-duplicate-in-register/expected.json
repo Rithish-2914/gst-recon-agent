@@ -1,0 +1,27 @@
+{
+  "case": "07-duplicate-in-register",
+  "description": "Two invoices booked twice.",
+  "status": "ok",
+  "counts": {
+    "MATCHED": 20,
+    "DUPLICATE_IN_REGISTER": 2
+  },
+  "totals": {
+    "itc_in_books": 328607.17,
+    "eligible_itc": 328607.17,
+    "itc_at_risk": 0,
+    "itc_not_in_books": 0
+  },
+  "rows": [
+    {
+      "file": "purchase_register.csv",
+      "row": 19,
+      "status": "DUPLICATE_IN_REGISTER"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 22,
+      "status": "DUPLICATE_IN_REGISTER"
+    }
+  ]
+}

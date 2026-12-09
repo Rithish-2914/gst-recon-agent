@@ -1,0 +1,15 @@
+{
+  "case": "01-all-matched",
+  "description": "Every invoice agrees: everything is eligible.",
+  "status": "ok",
+  "counts": {
+    "MATCHED": 15
+  },
+  "totals": {
+    "itc_in_books": 257360.65,
+    "eligible_itc": 257360.65,
+    "itc_at_risk": 0,
+    "itc_not_in_books": 0
+  },
+  "rows": []
+}

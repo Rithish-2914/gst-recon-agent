@@ -1,0 +1,33 @@
+{
+  "case": "11-tally-export",
+  "description": "Tally-style column names and dates like 05-Oct-2026.",
+  "status": "ok",
+  "counts": {
+    "MATCHED": 22,
+    "MISSING_IN_2B": 2,
+    "VALUE_MISMATCH": 1
+  },
+  "totals": {
+    "itc_in_books": 458339.19,
+    "eligible_itc": 372639.08,
+    "itc_at_risk": 85700.11,
+    "itc_not_in_books": 0
+  },
+  "rows": [
+    {
+      "file": "purchase_register.csv",
+      "row": 10,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 15,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 25,
+      "status": "VALUE_MISMATCH"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "case": "06-format-and-date",
+  "description": "Invoice numbers written differently and dates off by two days: still matches, with notes.",
+  "status": "ok",
+  "counts": {
+    "MATCHED": 20
+  },
+  "totals": {
+    "itc_in_books": 342607.85,
+    "eligible_itc": 342607.85,
+    "itc_at_risk": 0,
+    "itc_not_in_books": 0
+  },
+  "rows": []
+}

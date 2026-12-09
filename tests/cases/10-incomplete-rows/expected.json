@@ -1,0 +1,33 @@
+{
+  "case": "10-incomplete-rows",
+  "description": "Blank and non-numeric cells.",
+  "status": "ok",
+  "counts": {
+    "MATCHED": 17,
+    "INCOMPLETE_ROW": 2,
+    "MISSING_IN_2B": 1
+  },
+  "totals": {
+    "itc_in_books": 362043.76,
+    "eligible_itc": 354305.78,
+    "itc_at_risk": 7737.98,
+    "itc_not_in_books": 0
+  },
+  "rows": [
+    {
+      "file": "purchase_register.csv",
+      "row": 5,
+      "status": "INCOMPLETE_ROW"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 11,
+      "status": "INCOMPLETE_ROW"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 18,
+      "status": "MISSING_IN_2B"
+    }
+  ]
+}

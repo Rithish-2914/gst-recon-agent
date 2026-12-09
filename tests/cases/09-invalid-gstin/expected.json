@@ -1,0 +1,38 @@
+{
+  "case": "09-invalid-gstin",
+  "description": "GSTIN typos in the register.",
+  "status": "ok",
+  "counts": {
+    "MATCHED": 18,
+    "INVALID_GSTIN": 2,
+    "MISSING_IN_REGISTER": 2
+  },
+  "totals": {
+    "itc_in_books": 384912.79,
+    "eligible_itc": 354883.76,
+    "itc_at_risk": 30029.03,
+    "itc_not_in_books": 30029.03
+  },
+  "rows": [
+    {
+      "file": "purchase_register.csv",
+      "row": 5,
+      "status": "INVALID_GSTIN"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 9,
+      "status": "INVALID_GSTIN"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 8,
+      "status": "MISSING_IN_REGISTER"
+    },
+    {
+      "file": "gstr2b.csv",
+      "row": 18,
+      "status": "MISSING_IN_REGISTER"
+    }
+  ]
+}

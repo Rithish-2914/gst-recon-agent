@@ -1,0 +1,6 @@
+{
+  "case": "16-stop-empty",
+  "description": "The GSTR-2B export has only a header row.",
+  "status": "stopped",
+  "reason_contains": "no data rows"
+}
