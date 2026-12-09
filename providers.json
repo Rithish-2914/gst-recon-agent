@@ -1,0 +1,48 @@
+{
+  "_comment": "Model providers registered by `npm run setup` when their API key env var is set in .env. Keys are never stored here. preferred_models: the agent uses the first one TrueForge has (override with AGENT_MODEL in .env).",
+  "providers": [
+    {
+      "type": "google-gemini",
+      "api_key_env": "GEMINI_API_KEY",
+      "models": [
+        {
+          "model_id": "gemini-3.8-flash",
+          "name": "gemini-3-8-flash",
+          "properties": {
+            "context_length": 1048576,
+            "max_output_tokens": 65536
+          }
+        },
+        {
+          "model_id": "gemini-flash-lite-latest",
+          "name": "gemini-flash-lite-latest",
+          "properties": {
+            "context_length": 1048576,
+            "max_output_tokens": 65536
+          }
+        }
+      ]
+    },
+    {
+      "type": "custom",
+      "name": "groq",
+      "base_url": "https://api.groq.com/openai/v1",
+      "api_key_env": "GROQ_API_KEY",
+      "models": [
+        {
+          "model_id": "openai/gpt-oss-120b",
+          "name": "gpt-oss-120b",
+          "properties": {
+            "context_length": 131072,
+            "max_output_tokens": 32768
+          }
+        }
+      ]
+    }
+  ],
+  "preferred_models": [
+    "google-gemini/gemini-flash-lite-latest",
+    "google-gemini/gemini-3-8-flash",
+    "groq/gpt-oss-120b"
+  ]
+}
