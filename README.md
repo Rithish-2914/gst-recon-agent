@@ -106,8 +106,14 @@ so nothing is recorded or sent. It then checks what the agent did:
 - it stopped without proposing anything on the stop cases;
 - its final message states eligible ITC and ITC at risk, and cites every flagged row.
 
-Latest result on Gemini Flash-Lite (free): **19/19**, 56 model calls in total, about 13k input
-and 1.3k output tokens and about 9 s per case. Run a single case by hand with
+Latest results (9 Dec 2026):
+
+| Model | Score | Model calls | Tokens per case (in / out) | Time per case |
+|---|---|---|---|---|
+| Claude Haiku 4.5 (credits) | **19/19** | 54 | 15.5k / 1.4k | 14 s |
+| Gemini Flash-Lite (free) | **19/19** | 56 | 13.4k / 1.3k | 9 s |
+
+The full run on Haiku cost about US$0.43 by our estimate at list price. Run a single case by hand with
 `npm run agent -- "Reconcile samples/01-small-trader"`.
 
 `node scripts/smoke-mcp.mjs` calls every MCP tool over HTTP, the way TrueForge does. It checks the
