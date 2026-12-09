@@ -116,6 +116,8 @@ twice, a path outside the project, and a missing token.
 
 The rubric judges can use to make new cases is in [RUBRIC.md](RUBRIC.md).
 
+The one-page brief is [docs/brief.pdf](docs/brief.pdf) (source: `docs/brief.html`).
+
 ## Models
 
 Every model call goes through TrueForge. `MODEL_MODE` in `.env` picks the order:

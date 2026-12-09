@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GST ITC reconciliation agent: brief</title>
+<style>
+  @page { size: A4; margin: 10mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 8.7pt; line-height: 1.3; color: #1b1f24; margin: 0; }
+  h1 { font-size: 15pt; margin: 0; letter-spacing: -0.2px; }
+  .sub { color: #555; font-size: 8.6pt; margin: 2px 0 7px; }
+  .sub a { color: #0b5cad; text-decoration: none; }
+  h2 { font-size: 9.6pt; text-transform: uppercase; letter-spacing: 0.6px; color: #0b5cad;
+       border-bottom: 1.2px solid #0b5cad; padding-bottom: 1px; margin: 7px 0 3px; }
+  p { margin: 0 0 4px; }
+  ul, ol { margin: 0 0 4px; padding-left: 15px; }
+  li { margin: 0 0 1.5px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+  table { border-collapse: collapse; width: 100%; margin: 2px 0 4px; font-size: 8.4pt; }
+  th, td { border: 0.7px solid #c8ced6; padding: 2px 5px; text-align: left; vertical-align: top; }
+  th { background: #eef3f9; font-weight: 600; }
+  td.n { text-align: right; white-space: nowrap; }
+  code { font-family: Consolas, monospace; font-size: 8.2pt; background: #f2f4f7; padding: 0 2px; border-radius: 2px; }
+  .flow { font-family: Consolas, monospace; font-size: 7.9pt; background: #f6f8fa; border: 0.7px solid #d6dbe1;
+          padding: 4px 6px; margin: 2px 0 4px; white-space: pre; line-height: 1.3; }
+  .muted { color: #555; }
+</style>
+</head>
+<body>
+
+<h1>GST ITC reconciliation agent on TrueForge</h1>
+<div class="sub">Forge-a-thon finale, Techfest 2026-27 &nbsp;·&nbsp; Rithish Bajjuri, Antyakula Harshith, Chirumerla Sri Likitha, Pavan Aadarsh (VIT Vellore)
+&nbsp;·&nbsp; <a href="https://github.com/Rithish-2914/gst-recon-agent">github.com/Rithish-2914/gst-recon-agent</a> (tag <code>finale</code>)</div>
+
+<div class="cols">
+<div>
+<h2>The user and the task</h2>
+<p><b>User:</b> the accountant of an Indian small business, or the CA firm that files its GST.</p>
+<p><b>Task:</b> every month, check the <b>purchase register</b> (the business's own books) against
+<b>GSTR-2B</b> (what its suppliers reported on the GST portal). Input tax credit (ITC) can be
+claimed only for invoices that appear in both and agree. Today this is done by hand in Excel:
+hundreds of rows, GSTIN typos, invoice numbers written differently. A missed invoice means
+paying tax twice; claiming an unmatched one means a notice from the department.</p>
+<p><b>The agent:</b> takes the two CSV files, matches every invoice, reports <b>eligible ITC</b>
+and <b>ITC at risk</b> with the source file and row for every figure, then, after a person
+approves, records the claim in the ledger and emails the suppliers who must fix their filings.
+If the inputs are not safe to use, it stops and says why.</p>
+
+<h2>How it works on TrueForge</h2>
+<div class="flow">TrueForge session · agent "gst-recon" · model via TrueForge
+   │ MCP over HTTP (bearer token)
+   ▼
+gst-recon MCP server
+  list_cases · inspect_file · reconcile_case   read-only
+  get_findings · get_source_rows               read-only
+  record_itc_claim · send_supplier_followups   ← approval
+   │
+   ▼
+engine: CSV → match → findings "file row N" → totals</div>
+<ol>
+  <li>The user types <code>Reconcile inputs/&lt;folder&gt;</code> in a TrueForge session.</li>
+  <li>The agent calls <code>reconcile_case</code>. Plain code parses both files (portal, Tally or
+  plain CSV; ₹, Indian commas, BOM), validates GSTIN check digits, matches on GSTIN + normalised
+  invoice number with ₹1 tolerance, and classifies each row: MATCHED, VALUE_MISMATCH,
+  MISSING_IN_2B, MISSING_IN_REGISTER, DUPLICATE (either side), INVALID_GSTIN, INCOMPLETE_ROW.
+  Every finding carries <code>file row N</code>; results are saved under <code>workspace/runs/</code>.</li>
+  <li>The agent proposes <code>record_itc_claim</code> and <code>send_supplier_followups</code>.
+  Both are in the agent's <code>require_approval_for_tools</code>, so <b>TrueForge pauses for
+  a person to approve or reject</b> each one.</li>
+  <li>Its final message is the full report: totals with the rule behind each, every flagged
+  row with its source, what needs a person, and the actions taken.</li>
+</ol>
+<p><b>Trust and safety.</b> The model never computes a figure; it only chooses tools and explains.
+The action tools re-check its arguments against the stored run: a claim amount that differs from the
+reconciled one, an invoice that is not a follow-up item, a second claim for the same run, or a path
+outside the project are refused. Stop rules: missing or empty file, missing column, over 1,000 rows,
+or more than half the rows unusable.</p>
+</div>
+
+<div>
+<h2>Test results</h2>
+<p>19 cases: 3 samples and 16 test cases (every problem type, GST-portal and Tally exports, a
+400-invoice month, and 3 inputs where the agent must stop). Expected answers come from
+<b>construction</b> (the generator records which problem it planted in which row), not from
+running the engine. Judges can make new cases with <code>RUBRIC.md</code>.</p>
+<table>
+  <tr><th>Command</th><th>What it checks</th><th>Result</th></tr>
+  <tr><td><code>npm test</code></td><td>Engine: all 4 totals within ₹1, every status count exact, every flagged row at the right file and row</td><td class="n"><b>19/19</b></td></tr>
+  <tr><td><code>npm run test:agent</code></td><td>Real agent in a TrueForge session, every approval rejected: proposed claim amount, exact suppliers and invoices to email, stops with no actions on bad input, report cites totals and every flagged row</td><td class="n"><b>19/19</b></td></tr>
+  <tr><td><code>smoke-mcp.mjs</code></td><td>Every MCP tool over HTTP, including all safety refusals and a missing token</td><td class="n"><b>13/13</b></td></tr>
+</table>
+<p class="muted">End-to-end run on Gemini Flash-Lite, 9 Dec 2026: 56 model calls in all; per case about 13k
+input and 1.3k output tokens, about 9 s.</p>
+
+<h2>Models used</h2>
+<p>Every call goes through TrueForge (0.185.1). <code>MODEL_MODE</code> in <code>.env</code> sets the order.</p>
+<table>
+  <tr><th>Model</th><th>Provider in TrueForge</th><th>Used for</th></tr>
+  <tr><td>Claude Haiku 4.5</td><td>TrueFoundry gateway (team credits)</td><td>Finale and rehearsals (<code>credits</code>)</td></tr>
+  <tr><td>Gemini Flash-Lite (latest)</td><td>Google Gemini</td><td>Development and test runs (<code>free</code>)</td></tr>
+  <tr><td>Gemini 3.8 Flash</td><td>Google Gemini</td><td>Fallback</td></tr>
+  <tr><td>gpt-oss-120b</td><td>Groq</td><td>Fallback</td></tr>
+</table>
+<p>Because the tools do all the arithmetic, a small, cheap model is enough. One case on Haiku 4.5
+used about 15.8k input and 1k output tokens and took 12.8 s.</p>
+
+<h2>Known limitations</h2>
+<ul>
+  <li>One month per run, CSV only (save <code>.xlsx</code> as CSV), at most 1,000 rows per file.</li>
+  <li>Credit and debit notes (negative amounts) are not supported; they are flagged INCOMPLETE_ROW.</li>
+  <li>Checks only whether the books agree with GSTR-2B: not tax rates, place of supply or blocked
+  credits under section 17(5).</li>
+  <li>Invoice matching ignores punctuation and leading zeros, so <code>INV/20/257</code> and
+  <code>INV/2025/7</code> from one supplier would be treated as the same invoice.</li>
+  <li>The ledger and supplier emails are local mock files, not a real accounting system or mail server.</li>
+  <li>Free Gemini sometimes returns "high demand" errors; the finale runs on Haiku via credits.</li>
+</ul>
+
+<h2>Declared reuse</h2>
+<ul>
+  <li>TrueForge setup patterns and WSL scripts from our Round 1 project,
+  <a href="https://github.com/Rithish-2914/forge-agent">forge-agent</a>.</li>
+  <li>Open-source libraries: <code>@modelcontextprotocol/sdk</code>, <code>zod</code>.</li>
+  <li>An AI coding assistant was used while building.</li>
+  <li>All data is synthetic: supplier names and GSTINs are made up (with valid check characters).</li>
+</ul>
+</div>
+</div>
+
+</body>
+</html>
