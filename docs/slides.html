@@ -5,95 +5,100 @@
 <meta name="viewport" content="width=device-width">
 <title>GST reconciliation agent slides</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=block" rel="stylesheet">
 <style>
 @page{size:1280px 720px;margin:0}
 *{box-sizing:border-box;min-width:0}
-:root{--g:#00463c;--g2:#0b5c4f;--lime:#e6f5c8;--coral:#ff6f59;--ink:#0d1f1b;--mut:#51625d;--rule:#cfd8d4}
+:root{--y:#fcee0a;--c:#00f0ff;--r:#ff2a6d;--bg:#0b0b10;--ink:#f2f2f2;--mut:#9aa0ad;--rule:#2a2a36;--g:#fcee0a;--coral:#ff2a6d;--lime:#00f0ff}
 html,body{margin:0;padding:0}
-body{font:22px/1.42 Inter,Arial,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.s{width:1280px;height:720px;position:relative;overflow:hidden;break-after:page;padding:60px 76px 0;background:#fff}
+body{font:500 22px/1.38 Rajdhani,Arial,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.s{width:1280px;height:720px;position:relative;overflow:hidden;break-after:page;padding:58px 76px 0;
+   background:linear-gradient(rgba(252,238,10,.045) 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,rgba(252,238,10,.045) 1px,transparent 1px) 0 0/32px 100%,var(--bg)}
+.s::before{content:"";position:absolute;left:0;top:0;width:100%;height:6px;background:var(--y)}
+.s::after{content:"";position:absolute;right:0;bottom:0;width:180px;height:180px;background:linear-gradient(135deg,transparent 50%,rgba(252,238,10,.08) 50%)}
 .s:last-child{break-after:auto}
-.dark{background:var(--g);color:#fff}
-h1{font:700 48px/1.06 "Inter Tight",Arial,sans-serif;margin:0 0 22px;letter-spacing:-.8px;max-width:1080px}
-h3{font:700 24px/1.2 "Inter Tight",Arial,sans-serif;margin:0 0 8px}
+h1{font:700 46px/1.05 "Chakra Petch",Arial,sans-serif;margin:0 0 22px;letter-spacing:-.4px;max-width:1110px;color:var(--y);text-transform:none}
+h3{font:700 23px/1.15 "Chakra Petch",Arial,sans-serif;margin:0 0 8px;color:var(--c)}
 p{margin:0 0 12px}
-code,.m{font-family:"JetBrains Mono",Consolas,monospace;font-size:.82em}
+code,.m{font-family:"JetBrains Mono",Consolas,monospace;font-size:.74em;color:var(--y)}
+b{font-weight:700}
 .mut{color:var(--mut)}
-.dark .mut{color:#b9d3cb}
-.foot{position:absolute;left:76px;right:76px;bottom:22px;display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
-.dark .foot{color:#9cc2b7}
-.coral{color:var(--coral)}
+.foot{position:absolute;left:76px;right:76px;bottom:20px;display:flex;justify-content:space-between;font:500 14px "JetBrains Mono",Consolas,monospace;color:#6d7280;z-index:1}
+.coral{color:var(--r)}
 .row{display:grid;gap:40px}
 
-/* 1 */
-.cover h1{font-size:66px;max-width:1100px;margin-top:40px}
-.cover .sub{font-size:25px;color:var(--lime);max-width:980px}
-.figrow{position:absolute;left:76px;right:76px;bottom:72px;display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--lime)}
-.figrow div{padding:16px 20px 0 0}
-.figrow div+div{padding-left:20px;border-left:1px solid #2f7466}
-.figrow b{display:block;font:700 46px/1 "Inter Tight",Arial,sans-serif;color:var(--lime)}
-.figrow span{display:block;font-size:16px;line-height:1.35;color:#cfe3dc;margin-top:6px}
+/* cover: yellow field */
+.cover{background:var(--y);color:#0b0b10}
+.cover::before{background:#0b0b10;height:14px}
+.cover::after{width:420px;height:720px;background:repeating-linear-gradient(135deg,rgba(11,11,16,.09) 0 14px,transparent 14px 28px);clip-path:polygon(40% 0,100% 0,100% 100%,0 100%)}
+.cover h1{font-size:62px;color:#0b0b10;margin-top:42px;max-width:1060px;position:relative;z-index:1}
+.cover .sub{font:600 25px/1.35 Rajdhani,Arial;color:#1d1d24;max-width:930px;position:relative;z-index:1}
+.cover .foot{color:#2b2b33;font:600 15px Rajdhani,Arial}
+.figrow{position:absolute;left:76px;right:76px;bottom:70px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;z-index:1}
+.figrow div{background:#0b0b10;padding:14px 18px 14px;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}
+.figrow b{display:block;font:700 44px/1 "Chakra Petch",Arial;color:var(--y)}
+.figrow span{display:block;font:500 16px/1.3 Rajdhani,Arial;color:#d6d6de;margin-top:6px}
 
-/* 2 */
-.ledger{border-collapse:collapse;width:100%;font-size:18px}
-.ledger th{font:600 15px Inter,Arial;color:var(--mut);text-align:left;padding:6px 10px;border-bottom:2px solid var(--ink)}
-.ledger td{padding:10px 10px;border-bottom:1px solid var(--rule);font-family:"JetBrains Mono",Consolas,monospace;font-size:16px;white-space:nowrap}
-.ledger td.t{font-family:Inter,Arial;font-size:16px;white-space:normal}
-.tag{display:inline-block;font:600 13px Inter,Arial;padding:2px 8px;border-radius:3px;background:var(--coral);color:#fff}
-.tag.ok{background:var(--g)}
-.stake{border-top:2px solid var(--ink);padding-top:14px;margin-bottom:22px}
-.stake b{font:700 34px/1.1 "Inter Tight",Arial;display:block;margin-bottom:6px}
+/* table of invoices */
+.ledger{border-collapse:collapse;width:100%}
+.ledger th{font:600 14px "JetBrains Mono",Consolas;color:var(--c);text-align:left;padding:6px 10px;border-bottom:2px solid var(--c)}
+.ledger td{padding:10px 10px;border-bottom:1px solid var(--rule);font:400 16px "JetBrains Mono",Consolas,monospace;white-space:nowrap}
+.ledger td.t{font:500 17px Rajdhani,Arial;white-space:normal}
+.tag{display:inline-block;font:700 12px "JetBrains Mono",Consolas;padding:2px 8px;background:var(--r);color:#0b0b10;text-transform:uppercase;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.tag.ok{background:var(--c)}
+.stake{border-top:2px solid var(--y);padding-top:12px;margin-bottom:22px}
+.stake b{font:700 34px/1.1 "Chakra Petch",Arial;display:block;margin-bottom:4px}
 
-/* 3 */
-.bar{display:flex;height:58px;margin:6px 0 10px;border-radius:2px;overflow:hidden}
-.bar div{display:flex;align-items:center;padding:0 16px;color:#fff;font:600 19px Inter,Arial;white-space:nowrap}
-.legend{display:flex;justify-content:space-between;font-size:17px;margin-bottom:26px}
-.legend b{font:700 30px/1.1 "Inter Tight",Arial;display:block}
-.find{display:grid;grid-template-columns:200px 1fr 150px;gap:20px;padding:13px 0;border-top:1px solid var(--rule);font-size:18px;align-items:start}
+/* sample bar */
+.bar{display:flex;height:60px;margin:6px 0 12px;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,0 100%)}
+.bar div{display:flex;align-items:center;padding:0 16px;font:700 18px "JetBrains Mono",Consolas;white-space:nowrap;color:#0b0b10}
+.legend{display:flex;justify-content:space-between;font-size:18px;margin-bottom:24px;color:var(--mut)}
+.legend b{font:700 32px/1.1 "Chakra Petch",Arial;display:block;color:var(--ink)}
+.find{display:grid;grid-template-columns:200px 1fr 160px;gap:20px;padding:14px 0;border-top:1px solid var(--rule);font-size:20px;align-items:start}
 .find:last-child{border-bottom:1px solid var(--rule)}
-.find .src{font-family:"JetBrains Mono",Consolas,monospace;font-size:15px;color:var(--g)}
-.find .amt{text-align:right;font:600 20px Inter,Arial}
+.find b{color:var(--r);font:700 20px "Chakra Petch",Arial}
+.find .src{font:400 15px "JetBrains Mono",Consolas,monospace;color:var(--c)}
+.find .amt{text-align:right;font:700 24px "Chakra Petch",Arial}
 
-/* 4 */
+/* architecture */
 .arch{display:grid;grid-template-columns:1fr 70px 1.15fr 70px 1fr;align-items:stretch;margin-top:4px}
-.node{border:2px solid var(--lime);padding:18px 20px;border-radius:4px}
-.node h3{color:var(--lime)}
-.node p,.node li{font-size:17px;line-height:1.42;margin:0 0 4px;color:#e4f0ec}
+.node{border:1.5px solid var(--c);padding:18px 20px;background:rgba(0,240,255,.04);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%)}
+.node p,.node li{font-size:18px;line-height:1.36;margin:0 0 4px;color:#dcdce4}
 .node ul{margin:0;padding-left:18px}
-.tool{display:flex;justify-content:space-between;font-family:"JetBrains Mono",Consolas,monospace;font-size:15px;padding:3px 0;border-bottom:1px solid #1d6a5c;color:#fff}
-.tool i{font:600 12px Inter,Arial;font-style:normal;color:var(--g);background:var(--lime);padding:1px 6px;border-radius:3px;align-self:center}
-.tool i.ap{background:var(--coral);color:#fff}
-.link{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--lime);font-size:13px;text-align:center;line-height:1.25}
-.link b{font-size:32px;line-height:1}
+.tool{display:flex;justify-content:space-between;font:400 15px "JetBrains Mono",Consolas,monospace;padding:4px 0;border-bottom:1px solid var(--rule);color:#fff}
+.tool i{font:700 11px "JetBrains Mono",Consolas;font-style:normal;color:#0b0b10;background:var(--c);padding:1px 6px;align-self:center;text-transform:uppercase}
+.tool i.ap{background:var(--r)}
+.link{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--y);font:500 12px/1.25 "JetBrains Mono",Consolas;text-align:center}
+.link b{font-size:34px;line-height:1}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:30px}
-.steps div{border-top:2px solid var(--lime);padding-top:10px;font-size:17px;line-height:1.4;color:#e4f0ec}
-.steps b{display:block;font:700 20px "Inter Tight",Arial;color:#fff;margin-bottom:3px}
+.steps div{border-top:3px solid var(--y);padding-top:10px;font-size:18px;line-height:1.36;color:#dcdce4}
+.steps b{display:block;font:700 22px "Chakra Petch",Arial;color:var(--y);margin-bottom:3px}
 
-/* 5 */
-.guards{display:grid;grid-template-columns:repeat(4,1fr);gap:30px}
-.guards div{border-top:4px solid var(--g);padding-top:14px}
-.guards p,.guards li{font-size:18px;line-height:1.42}
+/* guards */
+.guards{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.guards div{border-top:3px solid var(--c);padding-top:14px}
+.guards p,.guards li{font-size:20px;line-height:1.36;color:#dcdce4}
 .guards ul{margin:0;padding-left:18px}
 .guards li{margin-bottom:6px}
-.refuse{margin-top:26px;background:#f2f6f4;padding:16px 22px;font-size:18px;border-left:4px solid var(--coral)}
+.refuse{margin-top:28px;background:rgba(255,42,109,.08);padding:16px 22px;font-size:20px;border-left:5px solid var(--r);color:#e8e8ee}
+.refuse b{color:var(--r)}
 
-/* 6 */
+/* results */
 .res{border-collapse:collapse;width:100%}
-.res td,.res th{padding:9px 10px;border-bottom:1px solid var(--rule);font-size:18px;text-align:left}
-.res th{font:600 14px Inter,Arial;color:var(--mut);border-bottom:2px solid var(--ink)}
+.res td,.res th{padding:9px 10px;border-bottom:1px solid var(--rule);font-size:20px;text-align:left}
+.res th{font:600 14px "JetBrains Mono",Consolas;color:var(--c);border-bottom:2px solid var(--c)}
 .res .n{text-align:right;white-space:nowrap}
-.res .big{font:700 26px "Inter Tight",Arial;color:var(--g)}
-.limits li{font-size:17px;margin-bottom:6px;line-height:1.38}
+.res .big{font:700 30px "Chakra Petch",Arial;color:var(--y)}
+.limits li{font-size:19px;margin-bottom:6px;line-height:1.34}
 .limits{padding-left:18px;margin:0}
-.try{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--g);color:#fff;display:flex;align-items:center;padding:0 76px;font-size:21px;gap:12px}
-.try code{background:#0b5c4f;color:var(--lime);padding:3px 9px;border-radius:3px}
+.try{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--y);color:#0b0b10;display:flex;align-items:center;padding:0 76px;font:700 22px Rajdhani,Arial;gap:12px;z-index:2}
+.try code{background:#0b0b10;color:var(--y);padding:4px 10px;font-size:17px}
 </style>
 </head>
 <body>
 
 <!-- 1 -->
-<section class="s dark cover">
+<section class="s cover">
   <h1>GST input tax credit, reconciled and traced in one TrueForge session</h1>
   <p class="sub">An agent that checks a business's purchase register against GSTR-2B, cites the file and row behind every figure, and waits for a person before it claims credit or emails a supplier.</p>
   <div class="figrow">
@@ -131,7 +136,7 @@ code,.m{font-family:"JetBrains Mono",Consolas,monospace;font-size:.82em}
 <!-- 3 -->
 <section class="s">
   <h1>Sample 01: ₹1,65,554.67 can be claimed now, ₹63,989.74 is held back</h1>
-  <div class="bar"><div style="width:72.1%;background:var(--g)">Eligible ITC · 10 matched invoices</div><div style="width:27.9%;background:var(--coral)">At risk · 2 invoices</div></div>
+  <div class="bar"><div style="width:72.1%;background:var(--y)">Eligible ITC · 10 matched invoices</div><div style="width:27.9%;background:var(--r)">At risk · 2 invoices</div></div>
   <div class="legend">
     <div><b>₹2,29,544.41</b>ITC in the books, 12 invoices</div>
     <div style="text-align:right"><b>₹0.00</b>on the portal but missing from the books</div>
@@ -142,7 +147,7 @@ code,.m{font-family:"JetBrains Mono",Consolas,monospace;font-size:.82em}
 </section>
 
 <!-- 4 -->
-<section class="s dark">
+<section class="s">
   <h1>The model chooses the tools, code does the arithmetic, a person approves</h1>
   <div class="arch">
     <div class="node"><h3>TrueForge session</h3>
