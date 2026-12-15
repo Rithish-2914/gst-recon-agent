@@ -85,9 +85,10 @@ To run a new case, put its folder in `inputs/` and type `Reconcile inputs/<folde
 npm test
 ```
 
-This runs 19 cases (the 3 samples and the 16 in `tests/cases/`) and prints the score. The
-cases include a 400-invoice month, every problem type, GST-portal and Tally exports, and three
-inputs where the agent must stop. The expected answers are produced **by construction**:
+This runs 22 cases (the 3 samples and the 19 in `tests/cases/`) and prints the score. The
+cases include a 400-invoice month, every problem type, credit notes, invoice numbers that differ
+only in separators, wrong tax types and rates, GST-portal and Tally exports, and three inputs
+where the agent must stop. The expected answers are produced **by construction**:
 `scripts/gen-cases.mjs` records which problem it planted in which row. They are not produced
 by running the engine, so the test is independent of the engine. A case passes only if all four
 totals are within ₹1, every status count is exact, and every flagged row has the right status at
@@ -99,21 +100,21 @@ the right file and row.
 npm run test:agent
 ```
 
-This runs the real agent in a TrueForge session on all 19 cases and **rejects every approval**,
+This runs the real agent in a TrueForge session on all 22 cases and **rejects every approval**,
 so nothing is recorded or sent. It then checks what the agent did:
 - it proposed to record exactly the expected eligible ITC (within ₹1);
 - it proposed to email exactly the expected suppliers about exactly the expected invoices;
 - it stopped without proposing anything on the stop cases;
 - its final message states eligible ITC and ITC at risk, and cites every flagged row.
 
-Latest results (9 Dec 2026):
+Latest results (15 Dec 2026):
 
 | Model | Score | Model calls | Tokens per case (in / out) | Time per case |
 |---|---|---|---|---|
-| Claude Haiku 4.5 (credits) | **19/19** | 54 | 15.5k / 1.4k | 14 s |
-| Gemini Flash-Lite (free) | **19/19** | 56 | 13.4k / 1.3k | 9 s |
+| Claude Haiku 4.5 (credits) | **22/22** | 63 | 15.8k / 1.2k | 14 s |
+| Gemini Flash-Lite (free) | **22/22** | 63 | 13.0k / 1.1k | 9 s |
 
-The full run on Haiku cost about US$0.43 by our estimate at list price. Run a single case by hand with
+The full run on Haiku cost about US$0.48 by our estimate at list price. Run a single case by hand with
 `npm run agent -- "Reconcile samples/01-small-trader"`.
 
 `node scripts/smoke-mcp.mjs` calls every MCP tool over HTTP, the way TrueForge does. It checks the
@@ -135,11 +136,9 @@ Every model call goes through TrueForge. `MODEL_MODE` in `.env` picks the order:
 ## Known limitations
 
 - One month per run, CSV only (save an `.xlsx` as CSV first), at most 1,000 rows per file.
-- Credit and debit notes (negative amounts) are not supported. They are flagged as INCOMPLETE_ROW.
-- Does not check the tax rate, the place of supply or blocked credits under section 17(5). It
-  only checks whether the books agree with GSTR-2B.
-- Invoice-number matching ignores punctuation and leading zeros, so `INV/20/257` and
-  `INV/2025/7` would be treated as the same invoice from the same supplier.
+- Does not check blocked credit under section 17(5) (for example cars, food, personal use): the
+  files do not say what was bought.
+- Tax-rate and IGST/CGST checks only add notes for a person; they never change a status.
 - Emails and ledger entries go to local mock files, not to a real mail server or accounting
   system.
 

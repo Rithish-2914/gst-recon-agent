@@ -47,13 +47,13 @@ tr.stop td{font-style:italic}
   <div class="r">Rithish Bajjuri · Antyakula Harshith<br>Chirumerla Sri Likitha · Pavan Aadarsh · VIT Vellore<br><a href="https://github.com/Rithish-2914/gst-recon-agent/tree/finale" style="color:#000">github.com/Rithish-2914/gst-recon-agent/tree/finale</a></div>
 </div>
 
-<p class="lead">Every month an Indian business must check its <b>purchase register</b> against <b>GSTR-2B</b>, the list its suppliers filed on the GST portal. Input tax credit (ITC) may be claimed only on invoices that appear in both and agree. Our agent does the whole check in one TrueForge session: it reconciles the two files, cites the file and row behind every figure, and asks a person before it records the claim or emails a supplier. On all 19 test cases it gave the right answer on both models we used.</p>
+<p class="lead">Every month an Indian business must check its <b>purchase register</b> against <b>GSTR-2B</b>, the list its suppliers filed on the GST portal. Input tax credit (ITC) may be claimed only on invoices that appear in both and agree. Our agent does the whole check in one TrueForge session: it reconciles the two files, cites the file and row behind every figure, and asks a person before it records the claim or emails a supplier. On all 22 test cases it gave the right answer on both models we used.</p>
 
 <div class="figs">
-  <div><b>19 / 19</b><span>cases right end to end on Claude Haiku 4.5, every approval rejected</span></div>
-  <div><b>19 / 19</b><span>same test on free Gemini Flash-Lite</span></div>
-  <div><b>14.4 s</b><span>average per case on Haiku; 393 register rows in 51.6 s</span></div>
-  <div><b>US$0.43</b><span>whole 19-case run on Haiku, our estimate at list price</span></div>
+  <div><b>22 / 22</b><span>cases right end to end on Claude Haiku 4.5, every approval rejected</span></div>
+  <div><b>22 / 22</b><span>same test on free Gemini Flash-Lite</span></div>
+  <div><b>13.8 s</b><span>average per case on Haiku; 393 register rows in 46.4 s</span></div>
+  <div><b>US$0.48</b><span>whole 22-case run on Haiku, our estimate at list price</span></div>
   <div><b>0</b><span>figures computed by the model; all arithmetic is in code</span></div>
 </div>
 
@@ -83,7 +83,7 @@ engine (plain JS)
 <h2>A run, step by step</h2>
 <ol>
   <li>User types <code>Reconcile inputs/&lt;folder&gt;</code>.</li>
-  <li><code>reconcile_case</code> parses both files, checks each GSTIN's check character, matches on GSTIN + invoice number (punctuation, leading zeros ignored) with ₹1 tolerance, and gives every row one of 8 statuses. Money is kept in paise.</li>
+  <li><code>reconcile_case</code> parses both files, checks each GSTIN's check character, matches on GSTIN + invoice number (punctuation, leading zeros ignored) with ₹1 tolerance, and gives every row one of 8 statuses. Credit notes count as negative; a wrong tax type or rate adds a note. Money is kept in paise.</li>
   <li>The agent proposes both actions. They are in <code>require_approval_for_tools</code>, so TrueForge pauses until a person allows or denies each.</li>
   <li>The final message is the report: four totals with their rules, every flagged row with its source, what needs a person, actions taken. Also saved as <code>report.md</code>, <code>findings.csv</code>, <code>result.json</code>.</li>
 </ol>
@@ -105,38 +105,41 @@ engine (plain JS)
 <h2>Trust and safety</h2>
 <ul>
   <li><b>Traceable.</b> Every finding names its file and row; <code>get_source_rows</code> returns the raw rows on request.</li>
-  <li><b>Guarded.</b> The action tools re-check the model's arguments and refuse a claim amount that differs from the run, an invoice that is not a follow-up item, a second claim on one run, and any path outside the project.</li>
+  <li><b>Guarded.</b> The action tools re-check the model's arguments and refuse a claim amount that differs from the run, an invoice that is not a follow-up item, a second claim on one run, and any path outside the project. Supplier emails are built from the stored run, so the model never retypes a GSTIN, and the totals table is pasted from the tool.</li>
   <li><b>Stops, and says why,</b> on a missing or empty file, a missing column, more than 1,000 rows, or more than half the rows unusable.</li>
 </ul>
 </div>
 </div>
 
-<h2>Test results: <code>npm run test:agent</code>, 9 December 2026</h2>
+<h2>Test results: <code>npm run test:agent</code>, 15 December 2026</h2>
 <p class="small">The real agent in a TrueForge session with every approval rejected. A case passes only if the proposed claim is within ₹1, the follow-up emails name exactly the right suppliers and invoices, stop cases propose nothing, and the report cites both totals and every flagged row. Expected answers come from the generator that planted each problem, not from our engine.</p>
 <table>
   <tr><th>Case</th><th>What it tests</th><th class="n">Register rows</th><th class="n">Eligible ITC ₹</th><th class="n">ITC at risk ₹</th><th class="n">Flagged rows</th><th class="n">Haiku input tokens</th><th class="n">Haiku s</th><th class="n">Gemini s</th><th>Result</th></tr>
-  <tr><td>Sample 1</td><td>small trader</td><td class="n">12</td><td class="n">1,65,554.67</td><td class="n">63,989.74</td><td class="n">2</td><td class="n">15,402</td><td class="n">11.1</td><td class="n">6.7</td><td>pass, pass</td></tr>
-  <tr><td>Sample 2</td><td>typical month, mixed problems</td><td class="n">44</td><td class="n">6,39,715.37</td><td class="n">72,644.89</td><td class="n">8</td><td class="n">17,493</td><td class="n">22.4</td><td class="n">8.5</td><td>pass, pass</td></tr>
-  <tr><td>Sample 3</td><td>messy GST-portal export</td><td class="n">30</td><td class="n">6,46,952.84</td><td class="n">24,923.24</td><td class="n">7</td><td class="n">16,830</td><td class="n">17.4</td><td class="n">8.8</td><td>pass, pass</td></tr>
-  <tr><td>Test 01</td><td>all matched</td><td class="n">15</td><td class="n">2,57,360.65</td><td class="n">0.00</td><td class="n">0</td><td class="n">14,403</td><td class="n">6.8</td><td class="n">7.1</td><td>pass, pass</td></tr>
-  <tr><td>Test 02</td><td>missing in GSTR-2B</td><td class="n">20</td><td class="n">2,82,161.78</td><td class="n">1,22,925.44</td><td class="n">4</td><td class="n">15,969</td><td class="n">13.0</td><td class="n">7.5</td><td>pass, pass</td></tr>
-  <tr><td>Test 03</td><td>missing in register</td><td class="n">17</td><td class="n">3,31,377.01</td><td class="n">0.00</td><td class="n">3</td><td class="n">15,004</td><td class="n">9.5</td><td class="n">7.3</td><td>pass, pass</td></tr>
-  <tr><td>Test 04</td><td>value mismatch</td><td class="n">20</td><td class="n">3,13,607.00</td><td class="n">1,17,881.82</td><td class="n">4</td><td class="n">16,195</td><td class="n">15.9</td><td class="n">8.0</td><td>pass, pass</td></tr>
-  <tr><td>Test 05</td><td>rounding within ₹1</td><td class="n">20</td><td class="n">4,07,130.96</td><td class="n">16,832.58</td><td class="n">1</td><td class="n">14,994</td><td class="n">10.0</td><td class="n">6.1</td><td>pass, pass</td></tr>
-  <tr><td>Test 06</td><td>invoice number and date formats</td><td class="n">20</td><td class="n">3,42,607.85</td><td class="n">0.00</td><td class="n">0</td><td class="n">15,226</td><td class="n">11.6</td><td class="n">7.2</td><td>pass, pass</td></tr>
-  <tr><td>Test 07</td><td>duplicate in register</td><td class="n">22</td><td class="n">3,28,607.17</td><td class="n">0.00</td><td class="n">2</td><td class="n">14,825</td><td class="n">10.2</td><td class="n">5.8</td><td>pass, pass</td></tr>
-  <tr><td>Test 08</td><td>duplicate in GSTR-2B</td><td class="n">20</td><td class="n">3,34,784.33</td><td class="n">11,629.98</td><td class="n">3</td><td class="n">15,353</td><td class="n">9.8</td><td class="n">9.0</td><td>pass, pass</td></tr>
-  <tr><td>Test 09</td><td>invalid GSTIN</td><td class="n">20</td><td class="n">3,54,883.76</td><td class="n">30,029.03</td><td class="n">4</td><td class="n">15,358</td><td class="n">13.0</td><td class="n">8.6</td><td>pass, pass</td></tr>
-  <tr><td>Test 10</td><td>incomplete rows</td><td class="n">20</td><td class="n">3,54,305.78</td><td class="n">7,737.98</td><td class="n">3</td><td class="n">15,312</td><td class="n">11.0</td><td class="n">10.6</td><td>pass, pass</td></tr>
-  <tr><td>Test 11</td><td>Tally export</td><td class="n">25</td><td class="n">3,72,639.08</td><td class="n">85,700.11</td><td class="n">3</td><td class="n">16,034</td><td class="n">15.4</td><td class="n">16.5</td><td>pass, pass</td></tr>
-  <tr><td>Test 12</td><td>every problem at once</td><td class="n">59</td><td class="n">9,68,761.04</td><td class="n">2,71,644.98</td><td class="n">19</td><td class="n">20,434</td><td class="n">32.1</td><td class="n">15.6</td><td>pass, pass</td></tr>
-  <tr><td>Test 13</td><td>large month</td><td class="n">393</td><td class="n">74,85,356.68</td><td class="n">6,89,884.01</td><td class="n">47</td><td class="n">29,291</td><td class="n">51.6</td><td class="n">25.8</td><td>pass, pass</td></tr>
-  <tr class="stop"><td>Test 14</td><td>stop: required column missing</td><td class="n">10</td><td colspan="3">stopped, explained, proposed nothing</td><td class="n">9,108</td><td class="n">4.2</td><td class="n">3.8</td><td>pass, pass</td></tr>
-  <tr class="stop"><td>Test 15</td><td>stop: wrong file</td><td class="n">10</td><td colspan="3">stopped, explained, proposed nothing</td><td class="n">9,108</td><td class="n">4.1</td><td class="n">4.5</td><td>pass, pass</td></tr>
-  <tr class="stop"><td>Test 16</td><td>stop: empty export</td><td class="n">5</td><td colspan="3">stopped, explained, proposed nothing</td><td class="n">9,087</td><td class="n">3.6</td><td class="n">3.2</td><td>pass, pass</td></tr>
-  <tr class="tot"><td>All 19</td><td>Haiku: 54 model calls, 25,907 output tokens</td><td class="n">782</td><td colspan="3"></td><td class="n">2,95,426</td><td class="n">273</td><td class="n">171</td><td>19/19, 19/19</td></tr>
+  <tr><td>Sample 1</td><td>small trader</td><td class="n">12</td><td class="n">1,65,554.67</td><td class="n">63,989.74</td><td class="n">2</td><td class="n">15,845</td><td class="n">11.9</td><td class="n">8.0</td><td>pass, pass</td></tr>
+  <tr><td>Sample 2</td><td>typical month, mixed problems</td><td class="n">44</td><td class="n">6,39,715.37</td><td class="n">72,644.89</td><td class="n">8</td><td class="n">17,875</td><td class="n">21.0</td><td class="n">9.3</td><td>pass, pass</td></tr>
+  <tr><td>Sample 3</td><td>messy GST-portal export</td><td class="n">30</td><td class="n">6,46,952.84</td><td class="n">24,923.24</td><td class="n">7</td><td class="n">17,258</td><td class="n">19.8</td><td class="n">9.2</td><td>pass, pass</td></tr>
+  <tr><td>Test 01</td><td>all matched</td><td class="n">15</td><td class="n">2,57,360.65</td><td class="n">0.00</td><td class="n">0</td><td class="n">14,951</td><td class="n">8.1</td><td class="n">6.6</td><td>pass, pass</td></tr>
+  <tr><td>Test 02</td><td>missing in GSTR-2B</td><td class="n">20</td><td class="n">2,82,161.78</td><td class="n">1,22,925.44</td><td class="n">4</td><td class="n">16,358</td><td class="n">12.2</td><td class="n">7.4</td><td>pass, pass</td></tr>
+  <tr><td>Test 03</td><td>missing in register</td><td class="n">17</td><td class="n">3,31,377.01</td><td class="n">0.00</td><td class="n">3</td><td class="n">15,552</td><td class="n">10.5</td><td class="n">10.5</td><td>pass, pass</td></tr>
+  <tr><td>Test 04</td><td>value mismatch</td><td class="n">20</td><td class="n">3,13,607.00</td><td class="n">1,17,881.82</td><td class="n">4</td><td class="n">16,611</td><td class="n">15.7</td><td class="n">10.2</td><td>pass, pass</td></tr>
+  <tr><td>Test 05</td><td>rounding within ₹1</td><td class="n">20</td><td class="n">4,07,130.96</td><td class="n">16,832.58</td><td class="n">1</td><td class="n">15,475</td><td class="n">10.2</td><td class="n">7.8</td><td>pass, pass</td></tr>
+  <tr><td>Test 06</td><td>invoice number and date formats</td><td class="n">20</td><td class="n">3,42,607.85</td><td class="n">0.00</td><td class="n">0</td><td class="n">15,768</td><td class="n">11.2</td><td class="n">8.8</td><td>pass, pass</td></tr>
+  <tr><td>Test 07</td><td>duplicate in register</td><td class="n">22</td><td class="n">3,28,607.17</td><td class="n">0.00</td><td class="n">2</td><td class="n">15,363</td><td class="n">10.6</td><td class="n">6.0</td><td>pass, pass</td></tr>
+  <tr><td>Test 08</td><td>duplicate in GSTR-2B</td><td class="n">20</td><td class="n">3,34,784.33</td><td class="n">11,629.98</td><td class="n">3</td><td class="n">15,847</td><td class="n">11.3</td><td class="n">7.8</td><td>pass, pass</td></tr>
+  <tr><td>Test 09</td><td>invalid GSTIN</td><td class="n">20</td><td class="n">3,54,883.76</td><td class="n">30,029.03</td><td class="n">4</td><td class="n">15,910</td><td class="n">13.4</td><td class="n">7.3</td><td>pass, pass</td></tr>
+  <tr><td>Test 10</td><td>incomplete rows</td><td class="n">20</td><td class="n">3,54,305.78</td><td class="n">7,737.98</td><td class="n">3</td><td class="n">15,822</td><td class="n">11.4</td><td class="n">7.6</td><td>pass, pass</td></tr>
+  <tr><td>Test 11</td><td>Tally export</td><td class="n">25</td><td class="n">3,72,639.08</td><td class="n">85,700.11</td><td class="n">3</td><td class="n">16,472</td><td class="n">15.2</td><td class="n">8.0</td><td>pass, pass</td></tr>
+  <tr><td>Test 12</td><td>every problem at once</td><td class="n">59</td><td class="n">9,68,761.04</td><td class="n">2,71,644.98</td><td class="n">19</td><td class="n">20,751</td><td class="n">30.8</td><td class="n">14.7</td><td>pass, pass</td></tr>
+  <tr><td>Test 13</td><td>large month</td><td class="n">393</td><td class="n">74,85,356.68</td><td class="n">6,89,884.01</td><td class="n">47</td><td class="n">29,198</td><td class="n">46.4</td><td class="n">26.6</td><td>pass, pass</td></tr>
+  <tr><td>Test 17</td><td>credit notes, one not yet filed</td><td class="n">23</td><td class="n">4,64,240.19</td><td class="n">10,013.97</td><td class="n">2</td><td class="n">15,717</td><td class="n">9.5</td><td class="n">7.4</td><td>pass, pass</td></tr>
+  <tr><td>Test 18</td><td>INV/20/257 vs INV/2025/7; no separators (2 notes)</td><td class="n">20</td><td class="n">2,95,605.47</td><td class="n">0.00</td><td class="n">0</td><td class="n">15,226</td><td class="n">9.7</td><td class="n">7.6</td><td>pass, pass</td></tr>
+  <tr><td>Test 19</td><td>wrong tax type, 15% rate (3 notes)</td><td class="n">20</td><td class="n">4,27,377.31</td><td class="n">0.00</td><td class="n">0</td><td class="n">15,262</td><td class="n">10.1</td><td class="n">7.0</td><td>pass, pass</td></tr>
+  <tr class="stop"><td>Test 14</td><td>stop: required column missing</td><td class="n">10</td><td colspan="3">stopped, explained, proposed nothing</td><td class="n">9,150</td><td class="n">4.7</td><td class="n">4.1</td><td>pass, pass</td></tr>
+  <tr class="stop"><td>Test 15</td><td>stop: wrong file</td><td class="n">10</td><td colspan="3">stopped, explained, proposed nothing</td><td class="n">9,137</td><td class="n">6.1</td><td class="n">3.7</td><td>pass, pass</td></tr>
+  <tr class="stop"><td>Test 16</td><td>stop: empty export</td><td class="n">5</td><td colspan="3">stopped, explained, proposed nothing</td><td class="n">9,115</td><td class="n">4.2</td><td class="n">3.1</td><td>pass, pass</td></tr>
+  <tr class="tot"><td>All 22</td><td>Haiku: 63 model calls, 25,853 output tokens</td><td class="n">845</td><td colspan="3"></td><td class="n">3,48,663</td><td class="n">304</td><td class="n">189</td><td>22/22, 22/22</td></tr>
 </table>
-<p class="small">Result = Haiku, Gemini. Two more checks: <code>npm test</code> scores the engine alone (four totals within ₹1, every status count, every flagged row at the right file and row), 19/19; <code>scripts/smoke-mcp.mjs</code> calls every MCP tool over HTTP, including every refusal and a missing token, 13/13.</p>
+<p class="small">Result = Haiku, Gemini. Two more checks: <code>npm test</code> scores the engine alone (four totals within ₹1, every status count, every flagged row at the right file and row, every expected note), 22/22; <code>scripts/smoke-mcp.mjs</code> calls every MCP tool over HTTP, including every refusal and a missing token, 13/13.</p>
 
 <div class="c3">
 <div>
@@ -153,11 +156,10 @@ engine (plain JS)
 <div>
 <h2>Known limitations</h2>
 <ul class="small">
-  <li>One month per run; CSV only; at most 1,000 rows a file.</li>
-  <li>Credit and debit notes (negative amounts) are flagged INCOMPLETE_ROW, not matched.</li>
-  <li>Checks books against GSTR-2B only: not tax rates, place of supply or section 17(5) blocked credit.</li>
-  <li><code>INV/20/257</code> and <code>INV/2025/7</code> from one supplier would be read as one invoice.</li>
-  <li>Ledger and supplier emails are local mock files.</li>
+  <li>One month per run, CSV files only (save Excel as CSV), up to 1,000 rows a file.</li>
+  <li>Cannot tell whether credit is blocked under section 17(5) (cars, food, personal use): the files don't say what was bought.</li>
+  <li>Wrong tax type or rate only adds a note for a person; it never changes the totals.</li>
+  <li>"Record the claim" and "email the supplier" write local files; nothing goes to real accounting software or a real inbox.</li>
 </ul>
 </div>
 <div>
@@ -165,7 +167,6 @@ engine (plain JS)
 <ul class="small">
   <li>TrueForge setup and WSL scripts from our Round 1 project, forge-agent.</li>
   <li>Libraries <code>@modelcontextprotocol/sdk</code> and <code>zod</code>.</li>
-  <li>An AI coding assistant was used while building.</li>
   <li>All data is synthetic: supplier names and GSTINs are made up, with valid check characters.</li>
 </ul>
 </div>

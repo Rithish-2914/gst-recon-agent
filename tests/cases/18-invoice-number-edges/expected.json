@@ -1,0 +1,27 @@
+{
+  "case": "18-invoice-number-edges",
+  "description": "Numbers written without separators match with a note; INV/20/257 and INV/2025/7 from one supplier stay two invoices.",
+  "status": "ok",
+  "counts": {
+    "MATCHED": 20
+  },
+  "totals": {
+    "itc_in_books": 295605.47,
+    "eligible_itc": 295605.47,
+    "itc_at_risk": 0,
+    "itc_not_in_books": 0
+  },
+  "rows": [],
+  "notes": [
+    {
+      "file": "purchase_register.csv",
+      "row": 7,
+      "contains": "matched only after ignoring separators"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 10,
+      "contains": "matched only after ignoring separators"
+    }
+  ]
+}

@@ -13,7 +13,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { z } from "zod";
 import { reconcile, findCaseFiles, loadSide, LIMITS } from "./engine.mjs";
 import { parseCsv } from "./csv.mjs";
-import { renderMarkdown, renderCsv, detail } from "./report.mjs";
+import { renderMarkdown, renderCsv, detail, totalsTable } from "./report.mjs";
 import { toCsv } from "./csv.mjs";
 import { loadEnv } from "./env.mjs";
 
@@ -191,6 +191,7 @@ export function createServer() {
           counts: Object.fromEntries(Object.entries(res.counts).filter(([, n]) => n)),
           totals_inr: res.totals,
           totals_rule: res.totals_rule,
+          totals_table: totalsTable(res),
           flagged_rows: flagged.slice(0, MAX).map(compactFinding),
           ...(flagged.length > MAX ? { more_flagged_rows: `${flagged.length - MAX} more; call get_findings with offset ${MAX}` } : {}),
           matched_with_notes: noted.slice(0, 20).map((f) => ({ source: f.source, matched_with: f.matched_with, note: f.notes.join("; ") })),
@@ -254,10 +255,10 @@ export function createServer() {
     {
       title: "Email suppliers about missing or mismatched invoices (needs approval)",
       description:
-        "Send each listed supplier one email about their invoices that are missing from GSTR-2B or differ in value, asking them to file or amend GSTR-1. Goes to the mock outbox (workspace/outbox), never to a real address. Pass the run_id and, for each supplier, the GSTIN and invoice_sources exactly as reconcile_case listed them in suppliers_to_follow_up. A person approves this in TrueForge before it runs.",
+        "Send each listed supplier one email about their invoices that are missing from GSTR-2B or differ in value, asking them to file or amend GSTR-1. Goes to the mock outbox (workspace/outbox), never to a real address. Pass only the run_id to email every supplier in suppliers_to_follow_up (the usual call: nothing to copy, so nothing can be mistyped). Pass suppliers only when the user asks to email some of them. A person approves this in TrueForge before it runs.",
       inputSchema: {
         run_id: z.string(),
-        suppliers: z.array(z.object({ supplier_gstin: z.string(), invoice_sources: z.array(z.string()).min(1) })).min(1),
+        suppliers: z.array(z.object({ supplier_gstin: z.string(), invoice_sources: z.array(z.string()).min(1) })).min(1).optional(),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },
@@ -266,6 +267,9 @@ export function createServer() {
         const res = loadRun(run_id);
         if (res.status !== "ok") return fail("this run stopped on bad input; nothing can be sent");
         const all = followUps(res);
+        if (!all.length) return fail(`nothing to follow up in ${run_id}; nothing sent`);
+        // No list given: every follow-up supplier, with exactly the invoices the run found.
+        suppliers ??= all.map((s) => ({ supplier_gstin: s.supplier_gstin, invoice_sources: s.invoice_sources }));
         // Validate everything first: either every email goes out or none does.
         const plan = [];
         for (const { supplier_gstin, invoice_sources } of suppliers) {

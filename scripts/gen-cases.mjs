@@ -155,6 +155,55 @@ function plant(invoices, ops, rand) {
           r.inv.taxable_value = "";
           r.expect = "INCOMPLETE_ROW";
           break;
+        case "credit_note":
+        case "credit_note_missing_in_2b": {
+          // A credit note against this invoice for part of its value: negative amounts, its own number.
+          const frac = 0.1 + Math.floor(rand() * 4) / 10;
+          const cn = clone(r.inv);
+          cn.invoice_no = `CN/26-27/${String(900 + inv.id).padStart(4, "0")}`;
+          for (const f of ["taxable_value", "igst", "cgst", "sgst"]) cn[f] = -Math.round(cn[f] * frac);
+          reg.push({ inv: cn, expect: op === "credit_note" ? "MATCHED" : "MISSING_IN_2B" });
+          if (op === "credit_note") b2b.push({ inv: clone(cn), expect: null });
+          break;
+        }
+        case "loose_inv_no": {
+          // Books drop every separator: "SAH/26-27/0142" → "SAH26270142". Matched, but flagged.
+          r.inv.invoice_no = inv.invoice_no.replace(/[^A-Za-z0-9]/g, "");
+          r.noteExpect = "matched only after ignoring separators";
+          break;
+        }
+        case "near_same_inv": {
+          // Two different invoices from one supplier whose numbers differ only in where the
+          // separators are: "X/20/257" and "X/2025/7". Both must match their own 2B row.
+          const [other] = take(1);
+          if (!other) break;
+          const r2 = regOf.get(other.id), b2 = b2bOf.get(other.id);
+          for (const e of [r2, b2]) Object.assign(e.inv, { supplier_gstin: inv.supplier_gstin, supplier_name: inv.supplier_name, igst: inv.igst ? tax(other) : 0, cgst: inv.igst ? 0 : Math.round(tax(other) / 2), sgst: inv.igst ? 0 : tax(other) - Math.round(tax(other) / 2) });
+          const p = inv.invoice_no.split("/")[0];
+          r.inv.invoice_no = b.inv.invoice_no = `${p}/20/257`;
+          r2.inv.invoice_no = b2.inv.invoice_no = `${p}/2025/7`;
+          break;
+        }
+        case "wrong_tax_type": {
+          // The supplier charged the wrong kind of tax (IGST inside the state, or CGST/SGST across states).
+          for (const e of [r, b]) {
+            const t = tax(e.inv);
+            if (e.inv.igst) Object.assign(e.inv, { igst: 0, cgst: Math.round(t / 2), sgst: t - Math.round(t / 2) });
+            else Object.assign(e.inv, { igst: t, cgst: 0, sgst: 0 });
+          }
+          r.noteExpect = "expected";
+          break;
+        }
+        case "odd_rate": {
+          // Tax at 15% of the taxable value: not a GST rate.
+          for (const e of [r, b]) {
+            const t = Math.round(e.inv.taxable_value * 0.15);
+            if (e.inv.igst) e.inv.igst = t;
+            else Object.assign(e.inv, { cgst: Math.round(t / 2), sgst: t - Math.round(t / 2) });
+          }
+          r.noteExpect = "not a GST rate";
+          break;
+        }
         case "incomplete_bad_number":
           r.inv.igst = r.inv.igst ? "N/A" : r.inv.igst;
           if (r.inv.igst !== "N/A") r.inv.cgst = "N/A";
@@ -241,8 +290,10 @@ function expected(reg, b2b, name, note) {
   reg.forEach((e, i) => rows.push({ file: "purchase_register.csv", row: i + 2, status: e.expect }));
   b2b.forEach((e, i) => e.expect && rows.push({ file: "gstr2b.csv", row: i + 2, status: e.expect }));
   const sum = (sts) => reg.filter((e) => sts.includes(e.expect)).reduce((s, e) => s + tax(e.inv), 0);
-  const eligible = sum(["MATCHED"]);
-  const atRisk = sum(["VALUE_MISMATCH", "MISSING_IN_2B", "INVALID_GSTIN"]);
+  // Credit notes not yet in GSTR-2B still reduce the claim; they are not "at risk".
+  const pendingCn = reg.filter((e) => e.expect === "MISSING_IN_2B" && tax(e.inv) < 0).reduce((s, e) => s + tax(e.inv), 0);
+  const eligible = sum(["MATCHED"]) + pendingCn;
+  const atRisk = sum(["VALUE_MISMATCH", "MISSING_IN_2B", "INVALID_GSTIN"]) - pendingCn;
   const notInBooks = b2b.filter((e) => e.expect === "MISSING_IN_REGISTER").reduce((s, e) => s + tax(e.inv), 0);
   const counts = {};
   for (const r of rows) counts[r.status] = (counts[r.status] ?? 0) + 1;
@@ -258,6 +309,9 @@ function expected(reg, b2b, name, note) {
       itc_not_in_books: notInBooks / 100,
     },
     rows: rows.filter((r) => r.status !== "MATCHED"),
+    ...(reg.some((e) => e.noteExpect)
+      ? { notes: reg.map((e, i) => e.noteExpect && { file: "purchase_register.csv", row: i + 2, contains: e.noteExpect }).filter(Boolean) }
+      : {}),
   };
 }
 
@@ -324,6 +378,9 @@ C("13-large-month", {
   ops: { missing_in_2b: 20, missing_in_register: 10, value_mismatch: 8, rounding: 15, inv_format: 15, date_diff: 10, dup_register: 3, invalid_gstin: 3 },
   note: "A large month (400 invoices).",
 });
+C("17-credit-notes", { seed: 117, n: 20, ops: { credit_note: 2, credit_note_missing_in_2b: 1, missing_in_2b: 1 }, note: "Credit notes (negative amounts): two on both sides reduce eligible ITC; one the supplier has not reported." });
+C("18-invoice-number-edges", { seed: 118, n: 20, ops: { loose_inv_no: 2, near_same_inv: 1 }, note: "Numbers written without separators match with a note; INV/20/257 and INV/2025/7 from one supplier stay two invoices." });
+C("19-tax-checks", { seed: 119, n: 20, ops: { wrong_tax_type: 2, odd_rate: 1 }, note: "IGST charged inside the state, CGST/SGST across states, and a 15% rate: matched, but each flagged with a note." });
 buildStopCase(path.join(cases, "14-stop-missing-column"), {
   seed: 114, n: 10, reason: "no column for: supplier_gstin",
   note: "The register has no GSTIN column: the agent must stop and say so, not guess.",

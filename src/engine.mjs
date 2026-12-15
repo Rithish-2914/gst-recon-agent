@@ -29,6 +29,7 @@ const ALIASES = {
   igst: ["igst", "integrated tax", "igst amount", "integrated tax rs"],
   cgst: ["cgst", "central tax", "cgst amount", "central tax rs"],
   sgst: ["sgst", "state tax", "sgst amount", "sgst utgst", "state ut tax", "utgst", "state tax rs"],
+  doc_type: ["document type", "doc type", "note type", "type of note", "note supply type", "voucher type", "type"],
 };
 const REQUIRED = ["invoice_no", "supplier_gstin", "taxable_value"];
 const TAX_HEADS = ["igst", "cgst", "sgst"];
@@ -96,14 +97,24 @@ export function parseDate(raw) {
   return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
 
-/** Invoice-number key that ignores case, separators and leading zeros: "INV/2026/007" → "INV20267". */
+/**
+ * Invoice-number key: ignores case, punctuation and leading zeros, but keeps the boundaries between
+ * runs of digits and letters. "INV/2026/007" and "inv-2026-7" → "INV 2026 7"; "INV/20/257" → "INV 20 257"
+ * stays different from "INV/2025/7" → "INV 2025 7".
+ */
 export function normInvoice(raw) {
-  // Strip leading zeros per digit run *before* dropping separators, so "2026/007" stays "20267".
-  return String(raw ?? "")
-    .toUpperCase()
-    .replace(/\d+/g, (run) => run.replace(/^0+(?=\d)/, ""))
-    .replace(/[^A-Z0-9]/g, "");
+  return (String(raw ?? "").toUpperCase().match(/[A-Z]+|\d+/g) ?? []).map((t) => (/^\d/.test(t) ? t.replace(/^0+(?=\d)/, "") : t)).join(" ");
 }
+
+/** Looser key that also ignores those boundaries ("SAH2627142" = "SAH/26-27/142"). Used only as a
+ *  fallback when it picks out exactly one candidate, and the match is then flagged for a person. */
+export const looseInvoice = (raw) => normInvoice(raw).replace(/ /g, "");
+const bareInvoice = (raw) => String(raw ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+/** True when two invoice numbers agree once separators (and, per digit group, leading zeros) are ignored. */
+export const looseSame = (a, b) => looseInvoice(a) === looseInvoice(b) || bareInvoice(a) === bareInvoice(b);
+
+// GST rates in use (per cent of taxable value), including the 2025 slabs and special rates.
+const GST_RATES = [0, 0.1, 0.25, 1, 1.5, 3, 5, 6, 7.5, 12, 18, 28, 40];
 
 export const rupees = (paise) => Math.round(paise) / 100;
 export const fmtINR = (paise) =>
@@ -148,8 +159,15 @@ export function loadSide(filePath, label) {
       const v = parseMoney(raw);
       if (f === "taxable_value" && raw === "") row.problems.push("taxable value is blank");
       else if (v === null) row.problems.push(`${f} "${raw}" is not a number`);
-      else if (v < 0) row.problems.push(`${f} is negative (credit notes are not supported)`);
       row[f] = v ?? 0;
+    }
+    // Credit notes: negative amounts, or a document-type column that says "credit". They reduce ITC.
+    const amounts = AMOUNT_FIELDS.map((f) => row[f]).filter((v) => v !== 0);
+    const saysCredit = /credit|\bcn\b|\bcdn\b/i.test(get("doc_type"));
+    if (amounts.some((v) => v < 0) && amounts.some((v) => v > 0)) row.problems.push("mixes positive and negative amounts");
+    else if (amounts.some((v) => v < 0) || saysCredit) {
+      row.credit_note = true;
+      for (const f of AMOUNT_FIELDS) row[f] = -Math.abs(row[f]);
     }
     if (!row.invoice_no) row.problems.push("invoice number is blank");
     if (!row.supplier_gstin) row.problems.push("supplier GSTIN is blank");
@@ -180,6 +198,7 @@ const diffFields = (a, b) =>
 function publicRow(r) {
   return {
     source: src(r),
+    document: r.credit_note ? "credit note" : "invoice",
     invoice_no: r.invoice_no,
     invoice_date: r.invoice_date ?? (r.invoice_date_raw || null),
     supplier_gstin: r.supplier_gstin,
@@ -201,6 +220,19 @@ export function reconcile(registerPath, gstr2bPath) {
 
   const findings = [];
   const add = (status, side, row, extra = {}) => findings.push({ status, side, ...publicRow(row), ...extra });
+  const docKey = (r) => `${r.supplier_gstin}|${r.credit_note ? "CN" : "INV"}|${normInvoice(r.invoice_no)}`;
+  const buyerState = inferBuyerState(reg.rows);
+  const pair = (r, m, extraNotes = []) => {
+    m.done = true;
+    const notes = [...extraNotes];
+    if (!extraNotes.length && m.invoice_no.trim().toUpperCase() !== r.invoice_no.trim().toUpperCase())
+      notes.push(`invoice number written as "${r.invoice_no}" in the register and "${m.invoice_no}" in GSTR-2B`);
+    if (r.invoice_date && m.invoice_date && r.invoice_date !== m.invoice_date) notes.push(`invoice date differs: ${r.invoice_date} vs ${m.invoice_date}`);
+    notes.push(...taxChecks(r, buyerState));
+    const diffs = diffFields(r, m);
+    if (diffs.length) add(STATUS.VALUE_MISMATCH, "register", r, { matched_with: src(m), differences: diffs, notes });
+    else add(STATUS.MATCHED, "register", r, { matched_with: src(m), notes });
+  };
 
   // GSTR-2B side: index by supplier GSTIN + normalised invoice number; later repeats are duplicates.
   const index = new Map();
@@ -210,7 +242,7 @@ export function reconcile(registerPath, gstr2bPath) {
       r.done = true;
       continue;
     }
-    const key = `${r.supplier_gstin}|${normInvoice(r.invoice_no)}`;
+    const key = docKey(r);
     const first = index.get(key);
     if (first) {
       add(STATUS.DUPLICATE_IN_2B, "gstr2b", r, { reason: `same supplier and invoice as ${src(first)}`, duplicate_of: src(first) });
@@ -225,21 +257,21 @@ export function reconcile(registerPath, gstr2bPath) {
   for (const r of reg.rows) {
     if (r.problems.length) {
       // Still claim its GSTR-2B counterpart (same GSTIN + invoice), so one problem is reported once.
-      const m = r.supplier_gstin && r.invoice_no ? index.get(`${r.supplier_gstin}|${normInvoice(r.invoice_no)}`) : null;
+      const m = r.supplier_gstin && r.invoice_no ? index.get(docKey(r)) : null;
       if (m && !m.done) m.done = true;
       add(STATUS.INCOMPLETE_ROW, "register", r, { reason: r.problems.join("; "), ...(m ? { matched_with: src(m) } : {}) });
       continue;
     }
     const gp = gstinProblem(r.supplier_gstin);
     if (gp) {
-      const hint = b2b.rows.find((b) => !b.done && normInvoice(b.invoice_no) === normInvoice(r.invoice_no) && Math.abs(b.tax - r.tax) <= 100);
+      const hint = b2b.rows.find((b) => !b.done && looseSame(b.invoice_no, r.invoice_no) && Math.abs(b.tax - r.tax) <= 100);
       add(STATUS.INVALID_GSTIN, "register", r, {
         reason: gp,
         ...(hint ? { possible_match: `${src(hint)} has the same invoice number and tax with GSTIN ${hint.supplier_gstin}` } : {}),
       });
       continue;
     }
-    const key = `${r.supplier_gstin}|${normInvoice(r.invoice_no)}`;
+    const key = docKey(r);
     if (seen.has(key)) {
       const first = seen.get(key);
       add(STATUS.DUPLICATE_IN_REGISTER, "register", r, { reason: `same supplier and invoice as ${src(first)}; booked twice`, duplicate_of: src(first) });
@@ -251,21 +283,26 @@ export function reconcile(registerPath, gstr2bPath) {
       unmatchedReg.push(r);
       continue;
     }
-    m.done = true;
-    const notes = [];
-    if (m.invoice_no.trim().toUpperCase() !== r.invoice_no.trim().toUpperCase())
-      notes.push(`invoice number written as "${r.invoice_no}" in the register and "${m.invoice_no}" in GSTR-2B`);
-    if (r.invoice_date && m.invoice_date && r.invoice_date !== m.invoice_date) notes.push(`invoice date differs: ${r.invoice_date} vs ${m.invoice_date}`);
-    const diffs = diffFields(r, m);
-    if (diffs.length) add(STATUS.VALUE_MISMATCH, "register", r, { matched_with: src(m), differences: diffs, notes });
-    else add(STATUS.MATCHED, "register", r, { matched_with: src(m), notes });
+    pair(r, m);
+  }
+
+  // Fallback: an invoice number written without its separators ("SAH2627142" for "SAH/26-27/142").
+  // Accept it only when exactly one unmatched GSTR-2B row of that supplier fits, and flag it.
+  const stillUnmatched = [];
+  for (const r of unmatchedReg) {
+    const cands = b2b.rows.filter((b) => !b.done && b.supplier_gstin === r.supplier_gstin && !!b.credit_note === !!r.credit_note && looseSame(b.invoice_no, r.invoice_no));
+    if (cands.length === 1) pair(r, cands[0], [`invoice number matched only after ignoring separators ("${r.invoice_no}" vs "${cands[0].invoice_no}"); confirm it is the same document`]);
+    else stillUnmatched.push(r);
   }
 
   const leftover2b = b2b.rows.filter((b) => !b.done);
-  for (const r of unmatchedReg) {
-    const hint = leftover2b.find((b) => normInvoice(b.invoice_no) === normInvoice(r.invoice_no));
+  for (const r of stillUnmatched) {
+    const hint = leftover2b.find((b) => looseSame(b.invoice_no, r.invoice_no));
     add(STATUS.MISSING_IN_2B, "register", r, {
-      reason: "supplier has not reported this invoice in GSTR-2B",
+      reason: r.credit_note
+        ? "credit note in the books that the supplier has not reported in GSTR-2B"
+        : "supplier has not reported this invoice in GSTR-2B",
+      notes: taxChecks(r, buyerState),
       ...(hint ? { possible_match: `${src(hint)} has the same invoice number under GSTIN ${hint.supplier_gstin}` } : {}),
     });
   }
@@ -275,11 +312,37 @@ export function reconcile(registerPath, gstr2bPath) {
   return { status: "ok", files: { register: reg.name, gstr2b: b2b.name }, columns: { register: reg.columns, gstr2b: b2b.columns }, ...summarise(findings, reg, b2b), findings };
 }
 
+/** The buyer's state: the state of the suppliers who charge CGST+SGST (an intra-state supply). */
+function inferBuyerState(rows) {
+  const n = {};
+  for (const r of rows) if (!r.problems.length && r.igst === 0 && r.cgst !== 0 && r.sgst !== 0) n[r.supplier_gstin.slice(0, 2)] = (n[r.supplier_gstin.slice(0, 2)] ?? 0) + 1;
+  const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+  return best && best[1] >= 2 ? best[0] : null;
+}
+
+/** Sanity checks on how the tax was charged. They never change a status: they add a note for a person. */
+export function taxChecks(r, buyerState) {
+  const out = [];
+  const igst = Math.abs(r.igst), cgst = Math.abs(r.cgst), sgst = Math.abs(r.sgst), taxable = Math.abs(r.taxable_value);
+  if (igst > 0 && (cgst > 0 || sgst > 0)) out.push("charges both IGST and CGST/SGST on one invoice");
+  else if (Math.abs(cgst - sgst) > 100) out.push(`CGST ${fmtINR(cgst)} and SGST ${fmtINR(sgst)} should be equal`);
+  const st = r.supplier_gstin.slice(0, 2);
+  if (buyerState && igst > 0 && cgst === 0 && st === buyerState) out.push(`IGST charged by a supplier in the buyer's own state (${st}); expected CGST+SGST`);
+  if (buyerState && igst === 0 && cgst > 0 && st !== buyerState) out.push(`CGST/SGST charged by a supplier in state ${st}, outside the buyer's state ${buyerState}; expected IGST`);
+  if (taxable > 0 && igst + cgst + sgst > 0) {
+    const rate = ((igst + cgst + sgst) / taxable) * 100;
+    if (!GST_RATES.some((g) => Math.abs(rate - g) <= 0.1)) out.push(`tax is ${rate.toFixed(2)}% of the taxable value, which is not a GST rate`);
+  }
+  return out;
+}
+
 function summarise(findings, reg, b2b) {
-  const sumTax = (st) => findings.filter((f) => st.includes(f.status)).reduce((s, f) => s + Math.round(f.total_tax * 100), 0);
+  const sumTax = (st, keep = () => true) => findings.filter((f) => st.includes(f.status) && keep(f)).reduce((s, f) => s + Math.round(f.total_tax * 100), 0);
   const counts = Object.fromEntries(Object.values(STATUS).map((s) => [s, findings.filter((f) => f.status === s).length]));
-  const eligible = sumTax([STATUS.MATCHED]);
-  const atRisk = sumTax([STATUS.VALUE_MISMATCH, STATUS.MISSING_IN_2B, STATUS.INVALID_GSTIN]);
+  // A credit note in the books that the supplier has not reported yet still reduces the claim (the safe side).
+  const pendingCredit = (f) => f.status === STATUS.MISSING_IN_2B && f.document === "credit note";
+  const eligible = sumTax([STATUS.MATCHED]) + sumTax([STATUS.MISSING_IN_2B], pendingCredit);
+  const atRisk = sumTax([STATUS.VALUE_MISMATCH, STATUS.MISSING_IN_2B, STATUS.INVALID_GSTIN], (f) => !pendingCredit(f));
   const notInBooks = sumTax([STATUS.MISSING_IN_REGISTER]);
   const needsHuman = findings.filter((f) => f.status !== STATUS.MATCHED || f.notes?.length).length;
   const followUp = {};
@@ -297,8 +360,8 @@ function summarise(findings, reg, b2b) {
     },
     totals_rule: {
       itc_in_books: "eligible_itc + itc_at_risk",
-      eligible_itc: "sum of register IGST+CGST+SGST over MATCHED rows",
-      itc_at_risk: "sum of register IGST+CGST+SGST over VALUE_MISMATCH, MISSING_IN_2B and INVALID_GSTIN rows",
+      eligible_itc: "sum of register IGST+CGST+SGST over MATCHED rows (credit notes count as negative), less credit notes in the books that are MISSING_IN_2B",
+      itc_at_risk: "sum of register IGST+CGST+SGST over VALUE_MISMATCH, MISSING_IN_2B (invoices only) and INVALID_GSTIN rows",
       itc_not_in_books: "sum of GSTR-2B IGST+CGST+SGST over MISSING_IN_REGISTER rows",
     },
     rows_needing_review: needsHuman,

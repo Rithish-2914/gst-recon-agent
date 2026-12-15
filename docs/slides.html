@@ -102,10 +102,10 @@ b{font-weight:700}
   <h1>GST input tax credit, reconciled and traced in one TrueForge session</h1>
   <p class="sub">An agent that checks a business's purchase register against GSTR-2B, cites the file and row behind every figure, and waits for a person before it claims credit or emails a supplier.</p>
   <div class="figrow">
-    <div><b>19 / 19</b><span>test cases right end to end on Claude Haiku 4.5</span></div>
-    <div><b>19 / 19</b><span>the same test on free Gemini Flash-Lite</span></div>
-    <div><b>14 s</b><span>average per case on Haiku; 393 rows in 52 s</span></div>
-    <div><b>US$0.43</b><span>for all 19 cases on Haiku, our estimate</span></div>
+    <div><b>22 / 22</b><span>test cases right end to end on Claude Haiku 4.5</span></div>
+    <div><b>22 / 22</b><span>the same test on free Gemini Flash-Lite</span></div>
+    <div><b>14 s</b><span>average per case on Haiku; 393 rows in 46 s</span></div>
+    <div><b>US$0.48</b><span>for all 22 cases on Haiku, our estimate</span></div>
   </div>
   <div class="foot"><span>Rithish Bajjuri · Antyakula Harshith · Chirumerla Sri Likitha · Pavan Aadarsh · VIT Vellore</span><span>Repo, tag finale: <a href="https://github.com/Rithish-2914/gst-recon-agent/tree/finale" style="color:inherit">github.com/Rithish-2914/gst-recon-agent/tree/finale</a></span></div>
 </section>
@@ -167,7 +167,8 @@ b{font-weight:700}
       <ul><li>Portal, Tally or plain CSV; ₹, Indian commas, BOM</li>
       <li>GSTIN check character</li>
       <li>Match on GSTIN + invoice no., ₹1 tolerance</li>
-      <li>8 statuses; money in paise</li></ul></div>
+      <li>8 statuses; credit notes count as negative</li>
+      <li>Notes for wrong tax type or rate</li></ul></div>
   </div>
   <div class="steps">
     <div><b>Ask</b><code>Reconcile inputs/&lt;folder&gt;</code></div>
@@ -184,7 +185,7 @@ b{font-weight:700}
   <div class="guards">
     <div><h3>Traceable</h3><p>Every finding names its file and row. <code>get_source_rows</code> shows the raw rows, so anyone can check a figure in seconds.</p></div>
     <div><h3>Approved by a person</h3><p>Recording the claim and emailing suppliers each stop in TrueForge for a decision. Deny, and nothing is written.</p></div>
-    <div><h3>Checked again by the tool</h3><p>The action tools compare the model's arguments with the stored run before doing anything.</p></div>
+    <div><h3>Checked again by the tool</h3><p>The action tools compare the model's arguments with the stored run. Emails are built from the run, so the model never retypes a GSTIN.</p></div>
     <div><h3>Stops on bad input</h3><ul><li>missing or empty file</li><li>required column missing</li><li>more than 1,000 rows</li><li>more than half the rows unusable</li></ul></div>
   </div>
   <div class="refuse"><b>Refused by the tools, even if the model asks:</b> a claim amount that differs from the reconciled one · an invoice that is not a follow-up item · a second claim on the same run · a file path outside the project · a call without the token</div>
@@ -193,27 +194,27 @@ b{font-weight:700}
 
 <!-- 6 -->
 <section class="s">
-  <h1>19 of 19 test cases right, on both models</h1>
+  <h1>22 of 22 test cases right, on both models</h1>
   <div class="row" style="grid-template-columns:1.25fr 1fr;gap:56px">
     <div>
       <table class="res">
         <tr><th>Check (one command each)</th><th class="n">Score</th></tr>
-        <tr><td>Agent in TrueForge on Claude Haiku 4.5<br><span class="mut" style="font-size:15px">54 model calls · 15.5k tokens in, 1.4k out per case · 273 s in all</span></td><td class="n big">19 / 19</td></tr>
-        <tr><td>Agent in TrueForge on Gemini Flash-Lite<br><span class="mut" style="font-size:15px">56 model calls · 171 s in all</span></td><td class="n big">19 / 19</td></tr>
-        <tr><td>Engine alone: totals, status counts, every row</td><td class="n big">19 / 19</td></tr>
+        <tr><td>Agent in TrueForge on Claude Haiku 4.5<br><span class="mut" style="font-size:15px">63 model calls · 15.8k tokens in, 1.2k out per case · 304 s in all</span></td><td class="n big">22 / 22</td></tr>
+        <tr><td>Agent in TrueForge on Gemini Flash-Lite<br><span class="mut" style="font-size:15px">63 model calls · 189 s in all</span></td><td class="n big">22 / 22</td></tr>
+        <tr><td>Engine alone: totals, status counts, every row</td><td class="n big">22 / 22</td></tr>
         <tr><td>MCP tools over HTTP, every refusal</td><td class="n big">13 / 13</td></tr>
       </table>
-      <p class="mut" style="font-size:15px;margin-top:10px">Every problem type, portal and Tally exports, a 393-row month and 3 stop cases. Expected answers come from the generator that planted each problem; <code>RUBRIC.md</code> shows how to build new ones.</p>
+      <p class="mut" style="font-size:15px;margin-top:10px">Every problem type, credit notes, tricky invoice numbers, wrong tax types, portal and Tally exports, a 393-row month and 3 stop cases. Expected answers come from the generator that planted each problem; <code>RUBRIC.md</code> shows how to build new ones.</p>
     </div>
     <div>
       <h3>Known limits</h3>
       <ul class="limits">
         <li>One month, CSV only, up to 1,000 rows a file</li>
-        <li>Credit and debit notes are flagged, not matched</li>
-        <li>No check of tax rates, place of supply or section 17(5)</li>
-        <li>Ledger and email are mock systems</li>
+        <li>Can't see blocked credit under section 17(5): the files don't say what was bought</li>
+        <li>Tax-type and rate problems are notes, not status changes</li>
+        <li>Ledger and email are local files</li>
       </ul>
-      <p class="mut" style="font-size:14px;margin-top:12px">Reuse: Round 1 TrueForge setup; MCP SDK, zod; an AI coding assistant. All data synthetic.</p>
+      <p class="mut" style="font-size:14px;margin-top:12px">Reuse: Round 1 TrueForge setup; MCP SDK, zod. All data synthetic.</p>
     </div>
   </div>
   <div class="try">Try your own case: put the two CSVs in <code>inputs/&lt;folder&gt;/</code> and type <code>Reconcile inputs/&lt;folder&gt;</code></div>

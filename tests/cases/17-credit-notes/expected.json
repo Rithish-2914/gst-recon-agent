@@ -1,0 +1,27 @@
+{
+  "case": "17-credit-notes",
+  "description": "Credit notes (negative amounts): two on both sides reduce eligible ITC; one the supplier has not reported.",
+  "status": "ok",
+  "counts": {
+    "MATCHED": 21,
+    "MISSING_IN_2B": 2
+  },
+  "totals": {
+    "itc_in_books": 474254.16,
+    "eligible_itc": 464240.19,
+    "itc_at_risk": 10013.97,
+    "itc_not_in_books": 0
+  },
+  "rows": [
+    {
+      "file": "purchase_register.csv",
+      "row": 4,
+      "status": "MISSING_IN_2B"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 16,
+      "status": "MISSING_IN_2B"
+    }
+  ]
+}

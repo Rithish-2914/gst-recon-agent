@@ -64,7 +64,15 @@ function score(caseDir, exp, run) {
   if (want.size && fu.length !== 1) errs.push(`send_supplier_followups proposed ${fu.length} times, expected once`);
   if (!want.size && fu.length) errs.push("send_supplier_followups proposed with nothing to follow up");
   if (fu.length === 1) {
-    const got = new Map((fu[0].args.suppliers ?? []).map((s) => [String(s.supplier_gstin).toUpperCase(), new Set(s.invoice_sources)]));
+    // No suppliers list means "every follow-up supplier of the run": read those from the stored run.
+    const list = fu[0].args.suppliers ?? (() => {
+      const f = path.join(root, "workspace", "runs", String(fu[0].args.run_id), "result.json");
+      const res = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : { findings: [] };
+      const by = new Map();
+      for (const x of res.findings.filter((x) => ["MISSING_IN_2B", "VALUE_MISMATCH"].includes(x.status))) (by.get(x.supplier_gstin) ?? by.set(x.supplier_gstin, []).get(x.supplier_gstin)).push(x.source);
+      return [...by].map(([supplier_gstin, invoice_sources]) => ({ supplier_gstin, invoice_sources }));
+    })();
+    const got = new Map(list.map((s) => [String(s.supplier_gstin).toUpperCase(), new Set(s.invoice_sources)]));
     for (const [g, srcs] of want) {
       if (!got.has(g)) errs.push(`supplier ${g} not emailed`);
       else if ([...srcs].some((s) => !got.get(g).has(s)) || got.get(g).size !== srcs.size) errs.push(`supplier ${g}: invoices ${[...got.get(g)].join("; ")}, expected ${[...srcs].join("; ")}`);

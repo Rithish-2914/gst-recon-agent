@@ -48,7 +48,7 @@ const fu = r.body.suppliers_to_follow_up[0];
 const bad = await call("send_supplier_followups", { run_id: runId, suppliers: [{ supplier_gstin: fu.supplier_gstin, invoice_sources: ["purchase_register.csv row 999"] }] });
 ok(bad.error, "send_supplier_followups refuses invoices that are not follow-up items");
 const all = r.body.suppliers_to_follow_up.map((s) => ({ supplier_gstin: s.supplier_gstin, invoice_sources: s.invoice_sources }));
-const sent = await call("send_supplier_followups", { run_id: runId, suppliers: all });
+const sent = await call("send_supplier_followups", { run_id: runId });
 ok(sent.body.sent && sent.body.emails.length === all.length && sent.body.emails.every((e) => fs.existsSync(path.join(ROOT, e.outbox_file))), `send_supplier_followups wrote ${sent.body.emails?.length} email(s)`);
 
 const wrong = await call("record_itc_claim", { run_id: runId, eligible_itc: r.body.totals_inr.eligible_itc + 10 });

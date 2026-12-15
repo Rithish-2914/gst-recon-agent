@@ -7,13 +7,26 @@ const inr = (r) => "₹" + Number(r).toLocaleString("en-IN", { minimumFractionDi
 const ORDER = ["VALUE_MISMATCH", "MISSING_IN_2B", "INVALID_GSTIN", "DUPLICATE_IN_REGISTER", "INCOMPLETE_ROW", "MISSING_IN_REGISTER", "DUPLICATE_IN_2B"];
 const WHAT_TO_DO = {
   VALUE_MISMATCH: "Ask the supplier to amend GSTR-1, or correct the booking. ITC is held until it agrees.",
-  MISSING_IN_2B: "Supplier has not filed this invoice. Follow up before claiming ITC.",
+  MISSING_IN_2B: "Supplier has not filed this invoice or credit note. Follow up; an unfiled credit note still reduces the claim.",
   INVALID_GSTIN: "Fix the GSTIN in the books (check the possible match).",
   DUPLICATE_IN_REGISTER: "Booked twice. Reverse the duplicate entry; it is not counted.",
   INCOMPLETE_ROW: "Fill the blank or unreadable cell, then re-run. Not counted.",
   MISSING_IN_REGISTER: "On the portal but not in the books. Book it if the purchase is genuine.",
   DUPLICATE_IN_2B: "Reported twice by the supplier. Only the first is used.",
 };
+
+/** The totals table alone, rendered from the result, for the agent to paste unchanged. */
+export function totalsTable(res) {
+  const t = res.totals, r = res.totals_rule;
+  return [
+    "| Figure | Amount | Rule |",
+    "|---|---:|---|",
+    `| **Eligible ITC** | **${inr(t.eligible_itc)}** | ${r.eligible_itc} |`,
+    `| ITC at risk | ${inr(t.itc_at_risk)} | ${r.itc_at_risk} |`,
+    `| ITC in books | ${inr(t.itc_in_books)} | ${r.itc_in_books} |`,
+    `| ITC on the portal, not in books | ${inr(t.itc_not_in_books)} | ${r.itc_not_in_books} |`,
+  ].join("\n");
+}
 
 export function renderMarkdown(runId, res) {
   if (res.status === "stopped")

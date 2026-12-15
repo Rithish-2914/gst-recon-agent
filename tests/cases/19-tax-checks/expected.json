@@ -1,0 +1,32 @@
+{
+  "case": "19-tax-checks",
+  "description": "IGST charged inside the state, CGST/SGST across states, and a 15% rate: matched, but each flagged with a note.",
+  "status": "ok",
+  "counts": {
+    "MATCHED": 20
+  },
+  "totals": {
+    "itc_in_books": 427377.31,
+    "eligible_itc": 427377.31,
+    "itc_at_risk": 0,
+    "itc_not_in_books": 0
+  },
+  "rows": [],
+  "notes": [
+    {
+      "file": "purchase_register.csv",
+      "row": 11,
+      "contains": "expected"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 15,
+      "contains": "not a GST rate"
+    },
+    {
+      "file": "purchase_register.csv",
+      "row": 19,
+      "contains": "expected"
+    }
+  ]
+}

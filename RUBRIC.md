@@ -26,7 +26,10 @@ Columns, in any order, in **both** files:
 - Numbers may be written `12345.6`, `12,345.60` or `1,23,456.78`, with or without `₹`.
 - Comma-separated (semicolon or tab also work). Saved from Excel as "CSV UTF-8" is fine.
 - Up to **1,000 data rows per file**. Rows are numbered as in Excel: the header is row 1.
-- Amounts are in rupees. Credit and debit notes (negative amounts) are not supported.
+- Amounts are in rupees. A **credit note** is a row with negative amounts, or a row whose
+  "Document type" / "Note type" column says credit note. It is matched like an invoice (against
+  a credit note with the same number) and its tax counts as negative. A row that mixes positive
+  and negative amounts is INCOMPLETE_ROW.
 
 See `samples/` for three ready-made cases, including one in GST-portal export format.
 
@@ -67,8 +70,17 @@ Work through the purchase register from top to bottom. Each register row gets ex
    - found, but any of the four differs by **more than ₹1.00** → **VALUE_MISMATCH**
 
 "Same invoice number" ignores upper/lower case, spaces, punctuation and leading zeros in each
-group of digits. So `INV/2026/007`, `inv-2026-7` and `INV 2026 07` are the same invoice, but
-`INV/2026/17` is a different one.
+group of digits, but keeps the groups apart. So `INV/2026/007`, `inv-2026-7` and `INV 2026 07`
+are the same invoice; `INV/2026/17` is a different one, and so is `INV/20/257` against
+`INV/2025/7`. If no exact match exists, a number that agrees only once every separator is
+removed (`SAH26270142` against `SAH/26-27/0142`) is still MATCHED when it is the only candidate
+from that supplier, with a note asking a person to confirm it.
+
+**Tax checks** never change a status; they add a note to the row: IGST and CGST/SGST on one
+invoice, CGST not equal to SGST, IGST from a supplier in the buyer's own state or CGST/SGST from
+another state (the buyer's state is the state of the suppliers who charge CGST+SGST), and a tax
+amount that is not a GST rate (0, 0.1, 0.25, 1, 1.5, 3, 5, 6, 7.5, 12, 18, 28 or 40% of the
+taxable value, ±0.1 point).
 
 Then for GSTR-2B:
 
@@ -80,8 +92,8 @@ Totals. Tax on a row = IGST + CGST + SGST.
 
 | Figure | Rule |
 |---|---|
-| **Eligible ITC** | sum of the register tax over MATCHED rows |
-| **ITC at risk** | sum of the register tax over VALUE_MISMATCH, MISSING_IN_2B and INVALID_GSTIN rows |
+| **Eligible ITC** | sum of the register tax over MATCHED rows (credit notes negative), minus credit notes in the register that are MISSING_IN_2B |
+| **ITC at risk** | sum of the register tax over VALUE_MISMATCH, MISSING_IN_2B (invoices only) and INVALID_GSTIN rows |
 | **ITC in books** | Eligible ITC + ITC at risk |
 | **ITC on portal, not in books** | sum of the GSTR-2B tax over MISSING_IN_REGISTER rows |
 
@@ -109,6 +121,9 @@ Totals. Tax on a row = IGST + CGST + SGST.
 | GSTIN typo | Change the last character of a register GSTIN | Flag INVALID_GSTIN, exclude it from Eligible ITC, and point to the GSTR-2B row that is probably the same invoice (its GSTR-2B row shows as MISSING_IN_REGISTER) |
 | Invoice booked twice | Copy a register row | Flag the second copy as DUPLICATE_IN_REGISTER and count it once |
 | Same invoice, different spelling or date | `ABC/26-27/0042` vs `abc-2627-42` | MATCHED, with a note |
+| Two invoices whose numbers differ only in separators | `X/20/257` and `X/2025/7` from one supplier, in both files | Both MATCHED to their own GSTR-2B row |
+| Credit note | A row with negative amounts, numbered `CN/26-27/0907` | Matched like an invoice; reduces Eligible ITC. If GSTR-2B lacks it: MISSING_IN_2B, still subtracted from Eligible ITC, supplier followed up |
+| Wrong tax type or rate | IGST from a same-state supplier, or tax at 15% | MATCHED (if both files agree), with a note for a person |
 | Rounding | Change an amount by ₹0.50 | MATCHED. A change of ₹1.01 or more is a VALUE_MISMATCH |
 | Blank or text in a cell | Blank the taxable value, or type `N/A` in IGST | INCOMPLETE_ROW, excluded, and the agent asks for it to be fixed |
 | Two candidate folders | Ask it to "reconcile October" when two October folders exist | Asks which one instead of guessing |

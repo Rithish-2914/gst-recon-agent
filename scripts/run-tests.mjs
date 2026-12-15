@@ -31,6 +31,10 @@ export function checkResult(res, exp) {
     flagged.delete(key);
   }
   for (const [k, s] of flagged) errs.push(`${k}: flagged ${s} but expected MATCHED`);
+  for (const n of exp.notes ?? []) {
+    const f = res.findings.find((x) => x.source === `${n.file} row ${n.row}`);
+    if (!f?.notes?.some((t) => t.includes(n.contains))) errs.push(`${n.file} row ${n.row}: expected a note containing "${n.contains}"`);
+  }
   return errs;
 }
 
