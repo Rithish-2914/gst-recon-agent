@@ -2,131 +2,172 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>GST ITC reconciliation agent: brief</title>
+<meta name="viewport" content="width=device-width">
+<title>GST reconciliation agent brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=block" rel="stylesheet">
 <style>
-  @page { size: A4; margin: 10mm 12mm; }
-  * { box-sizing: border-box; }
-  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 8.7pt; line-height: 1.27; color: #1b1f24; margin: 0; }
-  h1 { font-size: 15pt; margin: 0; letter-spacing: -0.2px; }
-  .sub { color: #555; font-size: 8.6pt; margin: 2px 0 7px; }
-  .sub a { color: #0b5cad; text-decoration: none; }
-  h2 { font-size: 9.6pt; text-transform: uppercase; letter-spacing: 0.6px; color: #0b5cad;
-       border-bottom: 1.2px solid #0b5cad; padding-bottom: 1px; margin: 7px 0 3px; }
-  p { margin: 0 0 4px; }
-  ul, ol { margin: 0 0 4px; padding-left: 15px; }
-  li { margin: 0 0 1.5px; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
-  table { border-collapse: collapse; width: 100%; margin: 2px 0 4px; font-size: 8.1pt; }
-  th, td { border: 0.7px solid #c8ced6; padding: 1.5px 4px; text-align: left; vertical-align: top; }
-  th { background: #eef3f9; font-weight: 600; }
-  td.n { text-align: right; white-space: nowrap; }
-  code { font-family: Consolas, monospace; font-size: 8.2pt; background: #f2f4f7; padding: 0 2px; border-radius: 2px; }
-  .flow { font-family: Consolas, monospace; font-size: 7.9pt; background: #f6f8fa; border: 0.7px solid #d6dbe1;
-          padding: 4px 6px; margin: 2px 0 4px; white-space: pre; line-height: 1.3; }
-  .muted { color: #555; }
+@page{size:A4;margin:9mm 11mm 8mm}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#000;font:7.7pt/1.34 "IBM Plex Sans",Arial,sans-serif;font-variant-numeric:tabular-nums}
+h1{font-size:19pt;line-height:1.05;font-weight:700;margin:0;letter-spacing:-.3px}
+h2{font-size:8.3pt;font-weight:700;margin:8px 0 3px;padding-top:3px;border-top:1.4px solid #000}
+p{margin:0 0 3px}
+ul,ol{margin:0 0 3px;padding-left:12px}
+li{margin:0 0 1.5px}
+code,.m{font-family:"IBM Plex Mono",Consolas,monospace;font-size:7.1pt}
+.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #000;padding-bottom:5px}
+.top .r{text-align:right;font-size:7.3pt;line-height:1.4}
+.lead{font-size:9.3pt;line-height:1.38;margin:6px 0 6px}
+.figs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #000;border-bottom:1px solid #000}
+.figs div{padding:4px 8px 5px 0}
+.figs div+div{padding-left:8px;border-left:.6px solid #000}
+.figs b{display:block;font-size:17pt;line-height:1.05;font-weight:600;letter-spacing:-.3px}
+.figs span{font-size:6.9pt;line-height:1.25;display:block;margin-top:2px}
+.c3{display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:14px}
+.c2{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+table{border-collapse:collapse;width:100%;margin:2px 0 3px}
+th,td{padding:1.4px 5px;text-align:left;vertical-align:top;border-bottom:.5px solid #999;white-space:nowrap}
+th{font-weight:600;font-size:6.9pt;border-bottom:1px solid #000}
+td.n,th.n{text-align:right}
+td.w{white-space:normal}
+tr.tot td{border-top:1.2px solid #000;border-bottom:none;font-weight:600}
+tr.stop td{font-style:italic}
+.flow{font-family:"IBM Plex Mono",Consolas,monospace;font-size:6.7pt;line-height:1.3;border:.8px solid #000;padding:4px 5px;margin:2px 0 3px;white-space:pre}
+.small{font-size:7pt}
 </style>
 </head>
 <body>
 
-<h1>GST ITC reconciliation agent on TrueForge</h1>
-<div class="sub">Forge-a-thon finale, Techfest 2026-27 &nbsp;·&nbsp; Rithish Bajjuri, Antyakula Harshith, Chirumerla Sri Likitha, Pavan Aadarsh (VIT Vellore)
-&nbsp;·&nbsp; <a href="https://github.com/Rithish-2914/gst-recon-agent">github.com/Rithish-2914/gst-recon-agent</a> (tag <code>finale</code>)</div>
-
-<div class="cols">
-<div>
-<h2>The user and the task</h2>
-<p><b>User:</b> the accountant of an Indian small business, or the CA firm that files its GST.</p>
-<p><b>Task:</b> every month, check the <b>purchase register</b> (the business's own books) against
-<b>GSTR-2B</b> (what its suppliers reported on the GST portal). Input tax credit (ITC) can be
-claimed only for invoices that appear in both and agree. Today this is done by hand in Excel:
-hundreds of rows, GSTIN typos, invoice numbers written differently. A missed invoice means
-paying tax twice; claiming an unmatched one means a notice from the department.</p>
-<p><b>The agent:</b> takes the two CSV files, matches every invoice, reports <b>eligible ITC</b>
-and <b>ITC at risk</b> with the source file and row for every figure, then, after a person
-approves, records the claim in the ledger and emails the suppliers who must fix their filings.
-If the inputs are not safe to use, it stops and says why.</p>
-
-<h2>How it works on TrueForge</h2>
-<div class="flow">TrueForge session · agent "gst-recon" · model via TrueForge
-   │ MCP over HTTP (bearer token)
-   ▼
-gst-recon MCP server
-  list_cases · inspect_file · reconcile_case   read-only
-  get_findings · get_source_rows               read-only
-  record_itc_claim · send_supplier_followups   ← approval
-   │
-   ▼
-engine: CSV → match → findings "file row N" → totals</div>
-<ol>
-  <li>The user types <code>Reconcile inputs/&lt;folder&gt;</code> in a TrueForge session.</li>
-  <li>The agent calls <code>reconcile_case</code>. Plain code parses both files (portal, Tally or
-  plain CSV; ₹, Indian commas, BOM), validates GSTIN check digits, matches on GSTIN + normalised
-  invoice number with ₹1 tolerance, and classifies each row: MATCHED, VALUE_MISMATCH,
-  MISSING_IN_2B, MISSING_IN_REGISTER, DUPLICATE (either side), INVALID_GSTIN, INCOMPLETE_ROW.
-  Every finding carries <code>file row N</code>; results are saved under <code>workspace/runs/</code>.</li>
-  <li>The agent proposes <code>record_itc_claim</code> and <code>send_supplier_followups</code>.
-  Both are in the agent's <code>require_approval_for_tools</code>, so <b>TrueForge pauses for
-  a person to approve or reject</b> each one.</li>
-  <li>Its final message is the full report: totals with the rule behind each, every flagged
-  row with its source, what needs a person, and the actions taken.</li>
-</ol>
-<p><b>Trust and safety.</b> The model never computes a figure; it only chooses tools and explains.
-The action tools re-check its arguments against the stored run: a claim amount that differs from the
-reconciled one, an invoice that is not a follow-up item, a second claim for the same run, or a path
-outside the project are refused. Stop rules: missing or empty file, missing column, over 1,000 rows,
-or more than half the rows unusable.</p>
-
-<h2>Declared reuse</h2>
-<ul>
-  <li>TrueForge setup patterns and WSL scripts from our Round 1 project,
-  <a href="https://github.com/Rithish-2914/forge-agent">forge-agent</a>.</li>
-  <li>Libraries <code>@modelcontextprotocol/sdk</code> and <code>zod</code>; an AI coding assistant was used while building.</li>
-  <li>All data is synthetic; GSTINs are made up, with valid check characters.</li>
-</ul>
+<div class="top">
+  <div>
+    <h1>GST input tax credit reconciliation agent</h1>
+    <div style="margin-top:3px">Forge-a-thon finale brief · runs on TrueForge 0.185.1 · 16 December 2026</div>
+  </div>
+  <div class="r">Rithish Bajjuri · Antyakula Harshith<br>Chirumerla Sri Likitha · Pavan Aadarsh · VIT Vellore<br>github.com/Rithish-2914/gst-recon-agent, tag <code>finale</code></div>
 </div>
 
+<p class="lead">Every month an Indian business must check its <b>purchase register</b> against <b>GSTR-2B</b>, the list its suppliers filed on the GST portal. Input tax credit (ITC) may be claimed only on invoices that appear in both and agree. Our agent does the whole check in one TrueForge session: it reconciles the two files, cites the file and row behind every figure, and asks a person before it records the claim or emails a supplier. On all 19 test cases it gave the right answer on both models we used.</p>
+
+<div class="figs">
+  <div><b>19 / 19</b><span>cases right end to end on Claude Haiku 4.5, every approval rejected</span></div>
+  <div><b>19 / 19</b><span>same test on free Gemini Flash-Lite</span></div>
+  <div><b>14.4 s</b><span>average per case on Haiku; 393 register rows in 51.6 s</span></div>
+  <div><b>US$0.43</b><span>whole 19-case run on Haiku, our estimate at list price</span></div>
+  <div><b>0</b><span>figures computed by the model; all arithmetic is in code</span></div>
+</div>
+
+<div class="c3">
 <div>
-<h2>Test results</h2>
-<p>19 cases: 3 samples and 16 test cases (every problem type, GST-portal and Tally exports, a
-400-invoice month, and 3 inputs where the agent must stop). Expected answers come from
-<b>construction</b> (the generator records which problem it planted in which row), not from
-running the engine. Judges can make new cases with <code>RUBRIC.md</code>.</p>
-<table>
-  <tr><th>Command</th><th>What it checks</th><th>Result</th></tr>
-  <tr><td><code>npm test</code></td><td>Engine: all 4 totals within ₹1, every status count exact, every flagged row at the right file and row</td><td class="n"><b>19/19</b></td></tr>
-  <tr><td><code>npm run test:agent</code></td><td>Real agent in a TrueForge session, every approval rejected: proposed claim amount, exact suppliers and invoices to email, stops with no actions on bad input, report cites totals and every flagged row</td><td class="n"><b>19/19</b><br>on both<br>models</td></tr>
-  <tr><td><code>smoke-mcp.mjs</code></td><td>Every MCP tool over HTTP, including all safety refusals and a missing token</td><td class="n"><b>13/13</b></td></tr>
-</table>
-<table>
-  <tr><th>End to end, 9 Dec 2026</th><th>Score</th><th>Model calls</th><th>Tokens per case (in / out)</th><th>Time per case</th></tr>
-  <tr><td>Claude Haiku 4.5 (credits)</td><td class="n">19/19</td><td class="n">54</td><td class="n">15.5k / 1.4k</td><td class="n">14 s</td></tr>
-  <tr><td>Gemini Flash-Lite (free)</td><td class="n">19/19</td><td class="n">56</td><td class="n">13.4k / 1.3k</td><td class="n">9 s</td></tr>
-</table>
+<h2>The user and the task</h2>
+<p><b>User.</b> The accountant of a small or mid-sized business, or the CA firm that files its returns. Today the match is done by hand in Excel: hundreds of rows, GSTINs with typos, one invoice written <code>ARA/26-27/0142</code> in the books and <code>ARA/26-27/142</code> on the portal.</p>
+<p><b>Stakes.</b> Miss a matched invoice and the business pays that tax twice. Claim one that is not on GSTR-2B and it gets a notice from the department.</p>
+<p><b>Input.</b> One folder, two CSVs, up to 1,000 rows each: the register (Tally, Excel or plain) and GSTR-2B (portal export with ₹, Indian commas, BOM, dd/mm/yyyy). Input card in the README; <code>RUBRIC.md</code> shows how to build a new case.</p>
+</div>
+<div>
+<h2>How it works on TrueForge</h2>
+<div class="flow">TrueForge session
+  agent gst-recon · Haiku 4.5 · temp 0
+  │ MCP over HTTP, bearer token
+gst-recon MCP server
+  list_cases  inspect_file        read
+  reconcile_case  get_findings    read
+  get_source_rows                 read
+  record_itc_claim          approval
+  send_supplier_followups   approval
+  │
+engine (plain JS)
+  parse → validate → match → totals</div>
+</div>
+<div>
+<h2>A run, step by step</h2>
+<ol>
+  <li>User types <code>Reconcile inputs/&lt;folder&gt;</code>.</li>
+  <li><code>reconcile_case</code> parses both files, checks each GSTIN's check character, matches on GSTIN + invoice number (punctuation, leading zeros ignored) with ₹1 tolerance, and gives every row one of 8 statuses. Money is kept in paise.</li>
+  <li>The agent proposes both actions. They are in <code>require_approval_for_tools</code>, so TrueForge pauses until a person allows or denies each.</li>
+  <li>The final message is the report: four totals with their rules, every flagged row with its source, what needs a person, actions taken. Also saved as <code>report.md</code>, <code>findings.csv</code>, <code>result.json</code>.</li>
+</ol>
+</div>
+</div>
 
-<h2>Models used</h2>
-<p>Every call goes through TrueForge (0.185.1). <code>MODEL_MODE</code> in <code>.env</code> sets the order.</p>
+<div class="c2">
+<div>
+<h2>Sample 01: what the agent reports</h2>
 <table>
-  <tr><th>Model</th><th>Provider in TrueForge</th><th>Used for</th></tr>
-  <tr><td>Claude Haiku 4.5</td><td>TrueFoundry gateway (team credits)</td><td>Finale and rehearsals (<code>credits</code>)</td></tr>
-  <tr><td>Gemini Flash-Lite (latest)</td><td>Google Gemini</td><td>Development and test runs (<code>free</code>)</td></tr>
-  <tr><td>Gemini 3.8 Flash</td><td>Google Gemini</td><td>Fallback</td></tr>
-  <tr><td>gpt-oss-120b</td><td>Groq</td><td>Fallback</td></tr>
+  <tr><th>Figure</th><th class="n">Amount</th><th>Rule</th></tr>
+  <tr><td><b>Eligible ITC</b></td><td class="n"><b>₹1,65,554.67</b></td><td>register tax on the 10 MATCHED rows</td></tr>
+  <tr><td>ITC at risk</td><td class="n">₹63,989.74</td><td>value mismatch + missing in 2B + invalid GSTIN</td></tr>
+  <tr><td>ITC in books</td><td class="n">₹2,29,544.41</td><td>eligible + at risk</td></tr>
+  <tr><td colspan="3" class="w"><code>purchase_register.csv row 13</code> VALUE_MISMATCH, tax ₹56,485.92, against <code>gstr2b.csv row 5</code>; <code>purchase_register.csv row 10</code> MISSING_IN_2B, tax ₹7,503.82</td></tr>
 </table>
-<p>Because the tools do all the arithmetic, a small, cheap model is enough. The full 19-case run on Haiku 4.5
-cost about US$0.43 of the team's US$50 (our estimate at list price); the largest case, 400 invoices, took 52 s.</p>
-
-<h2>Known limitations</h2>
+</div>
+<div>
+<h2>Trust and safety</h2>
 <ul>
-  <li>One month per run, CSV only (save <code>.xlsx</code> as CSV), at most 1,000 rows per file.</li>
-  <li>Credit and debit notes (negative amounts) are not supported; they are flagged INCOMPLETE_ROW.</li>
-  <li>Checks only whether the books agree with GSTR-2B: not tax rates, place of supply or blocked
-  credits under section 17(5).</li>
-  <li>Invoice matching ignores punctuation and leading zeros, so <code>INV/20/257</code> and
-  <code>INV/2025/7</code> from one supplier would be treated as the same invoice.</li>
-  <li>The ledger and supplier emails are local mock files, not a real accounting system or mail server.</li>
+  <li><b>Traceable.</b> Every finding names its file and row; <code>get_source_rows</code> returns the raw rows on request.</li>
+  <li><b>Guarded.</b> The action tools re-check the model's arguments and refuse a claim amount that differs from the run, an invoice that is not a follow-up item, a second claim on one run, and any path outside the project.</li>
+  <li><b>Stops, and says why,</b> on a missing or empty file, a missing column, more than 1,000 rows, or more than half the rows unusable.</li>
 </ul>
+</div>
+</div>
 
+<h2>Test results: <code>npm run test:agent</code>, 9 December 2026</h2>
+<p class="small">The real agent in a TrueForge session with every approval rejected. A case passes only if the proposed claim is within ₹1, the follow-up emails name exactly the right suppliers and invoices, stop cases propose nothing, and the report cites both totals and every flagged row. Expected answers come from the generator that planted each problem, not from our engine.</p>
+<table>
+  <tr><th>Case</th><th>What it tests</th><th class="n">Register rows</th><th class="n">Eligible ITC ₹</th><th class="n">ITC at risk ₹</th><th class="n">Flagged rows</th><th class="n">Haiku input tokens</th><th class="n">Haiku s</th><th class="n">Gemini s</th><th>Result</th></tr>
+  <tr><td>Sample 1</td><td>small trader</td><td class="n">12</td><td class="n">1,65,554.67</td><td class="n">63,989.74</td><td class="n">2</td><td class="n">15,402</td><td class="n">11.1</td><td class="n">6.7</td><td>pass, pass</td></tr>
+  <tr><td>Sample 2</td><td>typical month, mixed problems</td><td class="n">44</td><td class="n">6,39,715.37</td><td class="n">72,644.89</td><td class="n">8</td><td class="n">17,493</td><td class="n">22.4</td><td class="n">8.5</td><td>pass, pass</td></tr>
+  <tr><td>Sample 3</td><td>messy GST-portal export</td><td class="n">30</td><td class="n">6,46,952.84</td><td class="n">24,923.24</td><td class="n">7</td><td class="n">16,830</td><td class="n">17.4</td><td class="n">8.8</td><td>pass, pass</td></tr>
+  <tr><td>Test 01</td><td>all matched</td><td class="n">15</td><td class="n">2,57,360.65</td><td class="n">0.00</td><td class="n">0</td><td class="n">14,403</td><td class="n">6.8</td><td class="n">7.1</td><td>pass, pass</td></tr>
+  <tr><td>Test 02</td><td>missing in GSTR-2B</td><td class="n">20</td><td class="n">2,82,161.78</td><td class="n">1,22,925.44</td><td class="n">4</td><td class="n">15,969</td><td class="n">13.0</td><td class="n">7.5</td><td>pass, pass</td></tr>
+  <tr><td>Test 03</td><td>missing in register</td><td class="n">17</td><td class="n">3,31,377.01</td><td class="n">0.00</td><td class="n">3</td><td class="n">15,004</td><td class="n">9.5</td><td class="n">7.3</td><td>pass, pass</td></tr>
+  <tr><td>Test 04</td><td>value mismatch</td><td class="n">20</td><td class="n">3,13,607.00</td><td class="n">1,17,881.82</td><td class="n">4</td><td class="n">16,195</td><td class="n">15.9</td><td class="n">8.0</td><td>pass, pass</td></tr>
+  <tr><td>Test 05</td><td>rounding within ₹1</td><td class="n">20</td><td class="n">4,07,130.96</td><td class="n">16,832.58</td><td class="n">1</td><td class="n">14,994</td><td class="n">10.0</td><td class="n">6.1</td><td>pass, pass</td></tr>
+  <tr><td>Test 06</td><td>invoice number and date formats</td><td class="n">20</td><td class="n">3,42,607.85</td><td class="n">0.00</td><td class="n">0</td><td class="n">15,226</td><td class="n">11.6</td><td class="n">7.2</td><td>pass, pass</td></tr>
+  <tr><td>Test 07</td><td>duplicate in register</td><td class="n">22</td><td class="n">3,28,607.17</td><td class="n">0.00</td><td class="n">2</td><td class="n">14,825</td><td class="n">10.2</td><td class="n">5.8</td><td>pass, pass</td></tr>
+  <tr><td>Test 08</td><td>duplicate in GSTR-2B</td><td class="n">20</td><td class="n">3,34,784.33</td><td class="n">11,629.98</td><td class="n">3</td><td class="n">15,353</td><td class="n">9.8</td><td class="n">9.0</td><td>pass, pass</td></tr>
+  <tr><td>Test 09</td><td>invalid GSTIN</td><td class="n">20</td><td class="n">3,54,883.76</td><td class="n">30,029.03</td><td class="n">4</td><td class="n">15,358</td><td class="n">13.0</td><td class="n">8.6</td><td>pass, pass</td></tr>
+  <tr><td>Test 10</td><td>incomplete rows</td><td class="n">20</td><td class="n">3,54,305.78</td><td class="n">7,737.98</td><td class="n">3</td><td class="n">15,312</td><td class="n">11.0</td><td class="n">10.6</td><td>pass, pass</td></tr>
+  <tr><td>Test 11</td><td>Tally export</td><td class="n">25</td><td class="n">3,72,639.08</td><td class="n">85,700.11</td><td class="n">3</td><td class="n">16,034</td><td class="n">15.4</td><td class="n">16.5</td><td>pass, pass</td></tr>
+  <tr><td>Test 12</td><td>every problem at once</td><td class="n">59</td><td class="n">9,68,761.04</td><td class="n">2,71,644.98</td><td class="n">19</td><td class="n">20,434</td><td class="n">32.1</td><td class="n">15.6</td><td>pass, pass</td></tr>
+  <tr><td>Test 13</td><td>large month</td><td class="n">393</td><td class="n">74,85,356.68</td><td class="n">6,89,884.01</td><td class="n">47</td><td class="n">29,291</td><td class="n">51.6</td><td class="n">25.8</td><td>pass, pass</td></tr>
+  <tr class="stop"><td>Test 14</td><td>stop: required column missing</td><td class="n">10</td><td colspan="3">stopped, explained, proposed nothing</td><td class="n">9,108</td><td class="n">4.2</td><td class="n">3.8</td><td>pass, pass</td></tr>
+  <tr class="stop"><td>Test 15</td><td>stop: wrong file</td><td class="n">10</td><td colspan="3">stopped, explained, proposed nothing</td><td class="n">9,108</td><td class="n">4.1</td><td class="n">4.5</td><td>pass, pass</td></tr>
+  <tr class="stop"><td>Test 16</td><td>stop: empty export</td><td class="n">5</td><td colspan="3">stopped, explained, proposed nothing</td><td class="n">9,087</td><td class="n">3.6</td><td class="n">3.2</td><td>pass, pass</td></tr>
+  <tr class="tot"><td>All 19</td><td>Haiku: 54 model calls, 25,907 output tokens</td><td class="n">782</td><td colspan="3"></td><td class="n">2,95,426</td><td class="n">273</td><td class="n">171</td><td>19/19, 19/19</td></tr>
+</table>
+<p class="small">Result = Haiku, Gemini. Two more checks: <code>npm test</code> scores the engine alone (four totals within ₹1, every status count, every flagged row at the right file and row), 19/19; <code>scripts/smoke-mcp.mjs</code> calls every MCP tool over HTTP, including every refusal and a missing token, 13/13.</p>
 
+<div class="c3">
+<div>
+<h2>Models used</h2>
+<table>
+  <tr><th>Model</th><th>Via TrueForge provider</th><th>Role</th></tr>
+  <tr><td>Claude Haiku 4.5</td><td>TrueFoundry gateway</td><td>finale</td></tr>
+  <tr><td>Gemini Flash-Lite</td><td>Google Gemini</td><td>tests</td></tr>
+  <tr><td>Gemini 3.8 Flash</td><td>Google Gemini</td><td>fallback</td></tr>
+  <tr><td>gpt-oss-120b</td><td>Groq</td><td>fallback</td></tr>
+</table>
+<p class="small">Every call goes through TrueForge; <code>MODEL_MODE</code> in <code>.env</code> sets the order. A small model is enough because the tools do the arithmetic.</p>
+</div>
+<div>
+<h2>Known limitations</h2>
+<ul class="small">
+  <li>One month per run; CSV only; at most 1,000 rows a file.</li>
+  <li>Credit and debit notes (negative amounts) are flagged INCOMPLETE_ROW, not matched.</li>
+  <li>Checks books against GSTR-2B only: not tax rates, place of supply or section 17(5) blocked credit.</li>
+  <li><code>INV/20/257</code> and <code>INV/2025/7</code> from one supplier would be read as one invoice.</li>
+  <li>Ledger and supplier emails are local mock files.</li>
+</ul>
+</div>
+<div>
+<h2>Declared reuse</h2>
+<ul class="small">
+  <li>TrueForge setup and WSL scripts from our Round 1 project, forge-agent.</li>
+  <li>Libraries <code>@modelcontextprotocol/sdk</code> and <code>zod</code>.</li>
+  <li>An AI coding assistant was used while building.</li>
+  <li>All data is synthetic: supplier names and GSTINs are made up, with valid check characters.</li>
+</ul>
 </div>
 </div>
 

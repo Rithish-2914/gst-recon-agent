@@ -2,249 +2,216 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>GST ITC reconciliation agent: slides</title>
+<meta name="viewport" content="width=device-width">
+<title>GST reconciliation agent slides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=block" rel="stylesheet">
 <style>
-  @page { size: 1280px 720px; margin: 0; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body { font-family: "Segoe UI", Arial, sans-serif; color: #17202b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; page-break-after: always; break-after: page;
-           padding: 54px 72px 60px; background: #fff; }
-  .slide:last-child { page-break-after: auto; break-after: auto; }
-  .kicker { font-size: 17px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: #0b5cad; margin-bottom: 10px; }
-  h1 { font-size: 44px; line-height: 1.12; margin: 0 0 18px; letter-spacing: -0.6px; }
-  h2 { font-size: 23px; margin: 0 0 8px; }
-  p, li { font-size: 21px; line-height: 1.4; }
-  p { margin: 0 0 12px; }
-  ul { margin: 0; padding-left: 24px; }
-  li { margin-bottom: 8px; }
-  code, .mono { font-family: Consolas, "Cascadia Mono", monospace; }
-  code { font-size: 0.9em; background: #eef2f7; padding: 1px 6px; border-radius: 4px; }
-  .muted { color: #5a6573; }
-  .foot { position: absolute; left: 72px; right: 72px; bottom: 24px; display: flex; justify-content: space-between;
-          font-size: 14px; color: #8a94a1; border-top: 1px solid #e3e7ec; padding-top: 10px; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
-  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-  .card { border: 1.5px solid #d9e0e8; border-radius: 12px; padding: 20px 22px; background: #fafbfd; }
-  .card h2 { font-size: 22px; }
-  .card p, .card li { font-size: 19px; line-height: 1.38; }
-  .accent { color: #0b5cad; }
-  .bad { color: #b3261e; }
-  .good { color: #1b7f3b; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid #e1e6ec; font-size: 18px; vertical-align: top; }
-  th { font-size: 15px; text-transform: uppercase; letter-spacing: 0.8px; color: #5a6573; font-weight: 600; border-bottom: 2px solid #c9d2dc; }
-  td.r, th.r { text-align: right; white-space: nowrap; }
+@page{size:1280px 720px;margin:0}
+*{box-sizing:border-box;min-width:0}
+:root{--g:#00463c;--g2:#0b5c4f;--lime:#e6f5c8;--coral:#ff6f59;--ink:#0d1f1b;--mut:#51625d;--rule:#cfd8d4}
+html,body{margin:0;padding:0}
+body{font:22px/1.42 Inter,Arial,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.s{width:1280px;height:720px;position:relative;overflow:hidden;break-after:page;padding:60px 76px 0;background:#fff}
+.s:last-child{break-after:auto}
+.dark{background:var(--g);color:#fff}
+h1{font:700 48px/1.06 "Inter Tight",Arial,sans-serif;margin:0 0 22px;letter-spacing:-.8px;max-width:1080px}
+h3{font:700 24px/1.2 "Inter Tight",Arial,sans-serif;margin:0 0 8px}
+p{margin:0 0 12px}
+code,.m{font-family:"JetBrains Mono",Consolas,monospace;font-size:.82em}
+.mut{color:var(--mut)}
+.dark .mut{color:#b9d3cb}
+.foot{position:absolute;left:76px;right:76px;bottom:22px;display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+.dark .foot{color:#9cc2b7}
+.coral{color:var(--coral)}
+.row{display:grid;gap:40px}
 
-  /* slide 1 */
-  .title { background: #0d2a4a; color: #fff; padding: 70px 80px; }
-  .title .kicker { color: #8cc4ff; }
-  .title h1 { font-size: 58px; margin-bottom: 22px; }
-  .title p.lead { font-size: 25px; color: #d5e3f3; max-width: 1000px; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 44px; }
-  .stat { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; padding: 20px 24px; }
-  .stat b { display: block; font-size: 40px; color: #fff; letter-spacing: -0.5px; }
-  .stat span { font-size: 18px; color: #c4d6ea; line-height: 1.35; display: block; margin-top: 4px; }
-  .title .foot { color: #8fa6c0; border-top-color: rgba(255,255,255,0.18); left: 80px; right: 80px; }
+/* 1 */
+.cover h1{font-size:66px;max-width:1100px;margin-top:40px}
+.cover .sub{font-size:25px;color:var(--lime);max-width:980px}
+.figrow{position:absolute;left:76px;right:76px;bottom:72px;display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--lime)}
+.figrow div{padding:16px 20px 0 0}
+.figrow div+div{padding-left:20px;border-left:1px solid #2f7466}
+.figrow b{display:block;font:700 46px/1 "Inter Tight",Arial,sans-serif;color:var(--lime)}
+.figrow span{display:block;font-size:16px;line-height:1.35;color:#cfe3dc;margin-top:6px}
 
-  /* slide 2 */
-  .files { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; }
-  .file { border: 1.5px solid #d9e0e8; border-radius: 10px; overflow: hidden; }
-  .file .hd { background: #eef3f9; padding: 10px 12px; font-size: 18px; font-weight: 600; }
-  .file table td { white-space: nowrap; font-size: 16px; padding: 9px 10px; font-family: Consolas, monospace; }
-  .hl { background: #fff1e6; }
-  .pain li { font-size: 20px; }
+/* 2 */
+.ledger{border-collapse:collapse;width:100%;font-size:18px}
+.ledger th{font:600 15px Inter,Arial;color:var(--mut);text-align:left;padding:6px 10px;border-bottom:2px solid var(--ink)}
+.ledger td{padding:10px 10px;border-bottom:1px solid var(--rule);font-family:"JetBrains Mono",Consolas,monospace;font-size:16px;white-space:nowrap}
+.ledger td.t{font-family:Inter,Arial;font-size:16px;white-space:normal}
+.tag{display:inline-block;font:600 13px Inter,Arial;padding:2px 8px;border-radius:3px;background:var(--coral);color:#fff}
+.tag.ok{background:var(--g)}
+.stake{border-top:2px solid var(--ink);padding-top:14px;margin-bottom:22px}
+.stake b{font:700 34px/1.1 "Inter Tight",Arial;display:block;margin-bottom:6px}
 
-  /* slide 3 */
-  .report td, .report th { font-size: 19px; padding: 10px 10px; }
-  .src { font-family: Consolas, monospace; font-size: 16px; color: #0b5cad; white-space: nowrap; }
-  .big { font-weight: 700; font-size: 22px; }
-  .callout { margin-top: 18px; background: #eef6ee; border-left: 5px solid #1b7f3b; padding: 12px 18px; font-size: 20px; border-radius: 0 8px 8px 0; }
+/* 3 */
+.bar{display:flex;height:58px;margin:6px 0 10px;border-radius:2px;overflow:hidden}
+.bar div{display:flex;align-items:center;padding:0 16px;color:#fff;font:600 19px Inter,Arial;white-space:nowrap}
+.legend{display:flex;justify-content:space-between;font-size:17px;margin-bottom:26px}
+.legend b{font:700 30px/1.1 "Inter Tight",Arial;display:block}
+.find{display:grid;grid-template-columns:200px 1fr 150px;gap:20px;padding:13px 0;border-top:1px solid var(--rule);font-size:18px;align-items:start}
+.find:last-child{border-bottom:1px solid var(--rule)}
+.find .src{font-family:"JetBrains Mono",Consolas,monospace;font-size:15px;color:var(--g)}
+.find .amt{text-align:right;font:600 20px Inter,Arial}
 
-  /* slide 4 */
-  .flow { display: grid; grid-template-columns: 1fr 50px 1.15fr 50px 1fr; align-items: stretch; margin-top: 6px; }
-  .box { border: 2px solid #0b5cad; border-radius: 12px; padding: 16px 18px; background: #f4f8fd; }
-  .box h2 { font-size: 21px; color: #0b5cad; }
-  .box p, .box li { font-size: 16.5px; line-height: 1.38; margin-bottom: 4px; }
-  .box ul { padding-left: 18px; }
-  .arrow { display: flex; align-items: center; justify-content: center; font-size: 30px; color: #0b5cad; flex-direction: column; }
-  .arrow small { font-size: 12px; color: #5a6573; text-align: center; line-height: 1.2; }
-  .tool { font-family: Consolas, monospace; font-size: 15px; display: block; padding: 3px 0; }
-  .gate { color: #b3261e; font-weight: 600; font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; }
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22px; }
-  .step { border-top: 4px solid #0b5cad; padding-top: 8px; font-size: 17px; line-height: 1.35; }
-  .step b { display: block; font-size: 15px; color: #0b5cad; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 2px; }
+/* 4 */
+.arch{display:grid;grid-template-columns:1fr 70px 1.15fr 70px 1fr;align-items:stretch;margin-top:4px}
+.node{border:2px solid var(--lime);padding:18px 20px;border-radius:4px}
+.node h3{color:var(--lime)}
+.node p,.node li{font-size:17px;line-height:1.42;margin:0 0 4px;color:#e4f0ec}
+.node ul{margin:0;padding-left:18px}
+.tool{display:flex;justify-content:space-between;font-family:"JetBrains Mono",Consolas,monospace;font-size:15px;padding:3px 0;border-bottom:1px solid #1d6a5c;color:#fff}
+.tool i{font:600 12px Inter,Arial;font-style:normal;color:var(--g);background:var(--lime);padding:1px 6px;border-radius:3px;align-self:center}
+.tool i.ap{background:var(--coral);color:#fff}
+.link{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--lime);font-size:13px;text-align:center;line-height:1.25}
+.link b{font-size:32px;line-height:1}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:30px}
+.steps div{border-top:2px solid var(--lime);padding-top:10px;font-size:17px;line-height:1.4;color:#e4f0ec}
+.steps b{display:block;font:700 20px "Inter Tight",Arial;color:#fff;margin-bottom:3px}
 
-  /* slide 6 */
-  .score { font-weight: 700; color: #1b7f3b; }
-  .try { margin-top: 18px; background: #0d2a4a; color: #fff; border-radius: 12px; padding: 16px 22px; font-size: 20px; }
-  .try code { background: rgba(255,255,255,0.14); color: #fff; }
+/* 5 */
+.guards{display:grid;grid-template-columns:repeat(4,1fr);gap:30px}
+.guards div{border-top:4px solid var(--g);padding-top:14px}
+.guards p,.guards li{font-size:18px;line-height:1.42}
+.guards ul{margin:0;padding-left:18px}
+.guards li{margin-bottom:6px}
+.refuse{margin-top:26px;background:#f2f6f4;padding:16px 22px;font-size:18px;border-left:4px solid var(--coral)}
+
+/* 6 */
+.res{border-collapse:collapse;width:100%}
+.res td,.res th{padding:9px 10px;border-bottom:1px solid var(--rule);font-size:18px;text-align:left}
+.res th{font:600 14px Inter,Arial;color:var(--mut);border-bottom:2px solid var(--ink)}
+.res .n{text-align:right;white-space:nowrap}
+.res .big{font:700 26px "Inter Tight",Arial;color:var(--g)}
+.limits li{font-size:17px;margin-bottom:6px;line-height:1.38}
+.limits{padding-left:18px;margin:0}
+.try{position:absolute;left:0;right:0;bottom:0;height:86px;background:var(--g);color:#fff;display:flex;align-items:center;padding:0 76px;font-size:21px;gap:12px}
+.try code{background:#0b5c4f;color:var(--lime);padding:3px 9px;border-radius:3px}
 </style>
 </head>
 <body>
 
 <!-- 1 -->
-<section class="slide title">
-  <div class="kicker">Forge-a-thon finale · Techfest 2026-27</div>
-  <h1>A month of GST input tax credit,<br>reconciled and traced in seconds</h1>
-  <p class="lead">An agent on TrueForge that checks a business's purchase register against GSTR-2B,
-  cites the file and row behind every figure, and asks a person before it claims credit or emails a supplier.</p>
-  <div class="stats">
-    <div class="stat"><b>19 / 19</b><span>test cases correct end to end in TrueForge, on Claude Haiku 4.5 and on Gemini Flash-Lite</span></div>
-    <div class="stat"><b>Every figure</b><span>carries its source: <span class="mono">purchase_register.csv row 13</span></span></div>
-    <div class="stat"><b>2 actions</b><span>gated by TrueForge tool approval: record the ITC claim, email suppliers</span></div>
+<section class="s dark cover">
+  <h1>GST input tax credit, reconciled and traced in one TrueForge session</h1>
+  <p class="sub">An agent that checks a business's purchase register against GSTR-2B, cites the file and row behind every figure, and waits for a person before it claims credit or emails a supplier.</p>
+  <div class="figrow">
+    <div><b>19 / 19</b><span>test cases right end to end on Claude Haiku 4.5</span></div>
+    <div><b>19 / 19</b><span>the same test on free Gemini Flash-Lite</span></div>
+    <div><b>14 s</b><span>average per case on Haiku; 393 rows in 52 s</span></div>
+    <div><b>US$0.43</b><span>for all 19 cases on Haiku, our estimate</span></div>
   </div>
-  <div class="foot"><span>Rithish Bajjuri · Antyakula Harshith · Chirumerla Sri Likitha · Pavan Aadarsh · VIT Vellore</span><span>github.com/Rithish-2914/gst-recon-agent</span></div>
+  <div class="foot"><span>Rithish Bajjuri · Antyakula Harshith · Chirumerla Sri Likitha · Pavan Aadarsh · VIT Vellore</span><span>Forge-a-thon finale · github.com/Rithish-2914/gst-recon-agent</span></div>
 </section>
 
 <!-- 2 -->
-<section class="slide">
-  <div class="kicker">The user and the task</div>
-  <h1>Every month, an accountant matches two lists by hand</h1>
-  <div class="grid2">
+<section class="s">
+  <h1>Credit can be claimed only on invoices that appear in both lists and agree</h1>
+  <div class="row" style="grid-template-columns:1.35fr 1fr;gap:56px">
     <div>
-      <div class="files">
-        <div class="file"><div class="hd">Purchase register (our books)</div>
-          <table><tr><td>27GLTCX…</td><td>ARA/26-27/0142</td></tr>
-                 <tr><td>33KPSTY…</td><td>NIL/26-27/0135</td></tr>
-                 <tr><td>29AABCS…</td><td>INV-007</td></tr></table></div>
-        <div class="file"><div class="hd">GSTR-2B (suppliers' filings)</div>
-          <table><tr><td>27GLTCX…</td><td>ARA/26-27/142</td></tr>
-                 <tr class="hl"><td class="muted">—</td><td class="bad">not filed</td></tr>
-                 <tr><td>29AABCS…</td><td>INV/7</td></tr></table></div>
-      </div>
-      <p class="muted" style="font-size:19px">(Illustration.) Same invoice, written differently. Amounts that differ by a few rupees, or by thousands.
-      An invoice the supplier never filed.</p>
+      <table class="ledger">
+        <tr><th>Purchase register (books)</th><th>GSTR-2B (portal)</th><th>Verdict</th></tr>
+        <tr><td>ARA/26-27/0142<br><span class="mut">₹2,01,735.43</span></td><td>ARA/26-27/142<br><span class="mut">₹2,07,643.43</span></td><td class="t"><span class="tag">value mismatch</span><br>same invoice, amounts differ</td></tr>
+        <tr><td>NIL/26-27/0135<br><span class="mut">tax ₹7,503.82</span></td><td class="mut">not filed</td><td class="t"><span class="tag">missing in 2B</span><br>supplier hasn't reported it</td></tr>
+        <tr><td>27KRTPM4821Q1ZL</td><td>27KRTPM4821Q1Z<b class="coral">X</b></td><td class="t"><span class="tag">invalid GSTIN</span><br>check character fails</td></tr>
+        <tr><td>INV-007</td><td>INV/7</td><td class="t"><span class="tag ok">matched</span><br>same invoice, written differently</td></tr>
+      </table>
+      <p class="mut" style="font-size:15px;margin-top:10px">Rows 1 and 2 are from sample 01; rows 3 and 4 illustrate cases in the test set.</p>
     </div>
     <div>
-      <p><b>User:</b> the accountant of a small Indian business, or the CA firm that files its GST.</p>
-      <p><b>Rule:</b> input tax credit (ITC) can be claimed only for invoices that appear in both lists and agree.</p>
-      <ul class="pain">
-        <li>Hundreds of rows a month, in Excel, from portal and Tally exports in different formats</li>
-        <li>Miss a matched invoice: <span class="bad">the business pays the tax twice</span></li>
-        <li>Claim an unmatched one: <span class="bad">a notice from the GST department</span></li>
-      </ul>
+      <p style="font-size:20px">The user is the accountant of a small Indian business, or its CA firm. Every month they match these lists by hand in Excel: hundreds of rows, portal and Tally exports in different formats.</p>
+      <div class="stake"><b>Pay the tax twice</b><span class="mut" style="font-size:18px">if a good invoice is missed</span></div>
+      <div class="stake"><b class="coral">Get a notice</b><span class="mut" style="font-size:18px">if a bad invoice is claimed</span></div>
     </div>
   </div>
-  <div class="callout" style="background:#f4f8fd;border-left-color:#0b5cad;margin-top:26px">The agent's job: take the two files, find every invoice that does not agree, say exactly where it is, and act only with a person's approval.</div>
-  <div class="foot"><span>GST ITC reconciliation agent</span><span>2 / 6</span></div>
+  <div class="foot"><span>The user and the task</span><span>2 / 6</span></div>
 </section>
 
 <!-- 3 -->
-<section class="slide">
-  <div class="kicker">What the agent produces (sample 01, 12 invoices)</div>
-  <h1>Totals with their rule, flagged rows with their source</h1>
-  <div class="grid2" style="grid-template-columns: 1fr 1.25fr; gap: 30px">
-    <table class="report">
-      <tr><th>Figure</th><th class="r">Amount</th></tr>
-      <tr><td class="big">Eligible ITC</td><td class="r big good">₹1,65,554.67</td></tr>
-      <tr><td colspan="2" class="muted" style="font-size:15px;padding-top:0">register tax over the 10 MATCHED rows</td></tr>
-      <tr><td class="big">ITC at risk</td><td class="r big bad">₹63,989.74</td></tr>
-      <tr><td colspan="2" class="muted" style="font-size:15px;padding-top:0">register tax over mismatched, missing and invalid-GSTIN rows</td></tr>
-      <tr><td>ITC in books</td><td class="r">₹2,29,544.41</td></tr>
-      <tr><td>On portal, not in books</td><td class="r">₹0.00</td></tr>
-    </table>
-    <table class="report">
-      <tr><th>Status · source</th><th>Why</th><th class="r">Tax</th></tr>
-      <tr><td><b>VALUE_MISMATCH</b><br><span class="src">purchase_register.csv row 13</span><br><span class="src">gstr2b.csv row 5</span></td>
-          <td>taxable value: books ₹2,01,735.43, 2B ₹2,07,643.43; CGST and SGST differ by ₹827.12 each</td><td class="r">₹56,485.92</td></tr>
-      <tr><td><b>MISSING_IN_2B</b><br><span class="src">purchase_register.csv row 10</span></td>
-          <td>the supplier has not reported this invoice</td><td class="r">₹7,503.82</td></tr>
-    </table>
+<section class="s">
+  <h1>Sample 01: ₹1,65,554.67 can be claimed now, ₹63,989.74 is held back</h1>
+  <div class="bar"><div style="width:72.1%;background:var(--g)">Eligible ITC · 10 matched invoices</div><div style="width:27.9%;background:var(--coral)">At risk · 2 invoices</div></div>
+  <div class="legend">
+    <div><b>₹2,29,544.41</b>ITC in the books, 12 invoices</div>
+    <div style="text-align:right"><b>₹0.00</b>on the portal but missing from the books</div>
   </div>
-  <div class="callout">The model writes the report but never computes a number: every figure comes from the tool's output, and every flagged row names the file and row a person can open to check it.</div>
-  <div class="foot"><span>Also saved: <span class="mono">workspace/runs/&lt;run&gt;/report.md, findings.csv, result.json</span></span><span>3 / 6</span></div>
+  <div class="find"><div><b>Value mismatch</b></div><div>Books show taxable value ₹2,01,735.43, the supplier filed ₹2,07,643.43; CGST and SGST each differ by ₹827.12.<br><span class="src">purchase_register.csv row 13 · gstr2b.csv row 5</span></div><div class="amt coral">₹56,485.92</div></div>
+  <div class="find"><div><b>Missing in 2B</b></div><div>The supplier has not reported this invoice; follow up before claiming.<br><span class="src">purchase_register.csv row 10</span></div><div class="amt coral">₹7,503.82</div></div>
+  <div class="foot"><span>What the agent reports · every figure from the tool, never from the model</span><span>3 / 6</span></div>
 </section>
 
 <!-- 4 -->
-<section class="slide">
-  <div class="kicker">How it works on TrueForge</div>
-  <h1>Model decides, code calculates, a person approves</h1>
-  <div class="flow">
-    <div class="box">
-      <h2>TrueForge session</h2>
+<section class="s dark">
+  <h1>The model chooses the tools, code does the arithmetic, a person approves</h1>
+  <div class="arch">
+    <div class="node"><h3>TrueForge session</h3>
       <p>Agent <b>gst-recon</b>, temperature 0</p>
-      <p>Claude Haiku 4.5 via the TrueFoundry gateway</p>
-      <p><code>require_approval_for_tools</code> pauses the session for a person</p>
-    </div>
-    <div class="arrow">→<small>MCP over HTTP<br>bearer token</small></div>
-    <div class="box">
-      <h2>gst-recon MCP server</h2>
-      <span class="tool">list_cases · inspect_file</span>
-      <span class="tool">reconcile_case · get_findings</span>
-      <span class="tool">get_source_rows</span>
-      <span class="tool">record_itc_claim <span class="gate">needs approval</span></span>
-      <span class="tool">send_supplier_followups <span class="gate">needs approval</span></span>
-    </div>
-    <div class="arrow">→<small>no model<br>involved</small></div>
-    <div class="box">
-      <h2>Engine</h2>
-      <ul>
-        <li>Reads portal, Tally or plain CSV (₹, Indian commas, BOM)</li>
-        <li>Checks GSTIN check digits</li>
-        <li>Matches on GSTIN + normalised invoice no., ₹1 tolerance</li>
-        <li>8 statuses, money in paise</li>
-      </ul>
-    </div>
+      <p>Claude Haiku 4.5 through the TrueFoundry gateway</p>
+      <p><code>require_approval_for_tools</code> pauses the session for a person</p></div>
+    <div class="link"><b>→</b>MCP over HTTP<br>bearer token</div>
+    <div class="node"><h3>gst-recon MCP server</h3>
+      <div class="tool">list_cases<i>read</i></div>
+      <div class="tool">inspect_file<i>read</i></div>
+      <div class="tool">reconcile_case<i>read</i></div>
+      <div class="tool">get_findings · get_source_rows<i>read</i></div>
+      <div class="tool">record_itc_claim<i class="ap">approval</i></div>
+      <div class="tool" style="border:0">send_supplier_followups<i class="ap">approval</i></div></div>
+    <div class="link"><b>→</b>no model<br>involved</div>
+    <div class="node"><h3>Engine</h3>
+      <ul><li>Portal, Tally or plain CSV; ₹, Indian commas, BOM</li>
+      <li>GSTIN check character</li>
+      <li>Match on GSTIN + invoice no., ₹1 tolerance</li>
+      <li>8 statuses; money in paise</li></ul></div>
   </div>
   <div class="steps">
-    <div class="step"><b>1 · Ask</b><code>Reconcile inputs/&lt;folder&gt;</code></div>
-    <div class="step"><b>2 · Reconcile</b>one tool call; findings saved with file and row</div>
-    <div class="step"><b>3 · Approve</b>TrueForge shows the claim amount and the emails; a person allows or denies</div>
-    <div class="step"><b>4 · Report</b>final message: totals, every flagged row, actions taken</div>
+    <div><b>Ask</b><code>Reconcile inputs/&lt;folder&gt;</code></div>
+    <div><b>Reconcile</b>one tool call; every finding saved with its file and row</div>
+    <div><b>Approve</b>TrueForge shows the claim amount and the emails; a person allows or denies</div>
+    <div><b>Report</b>totals with rules, every flagged row, actions taken</div>
   </div>
-  <div class="foot"><span>3 tool calls and about 14 s for a typical case on Haiku</span><span>4 / 6</span></div>
+  <div class="foot"><span>How it works on TrueForge</span><span>4 / 6</span></div>
 </section>
 
 <!-- 5 -->
-<section class="slide">
-  <div class="kicker">Trust and safety</div>
-  <h1>Hard to get wrong, easy to check</h1>
-  <div class="grid4">
-    <div class="card"><h2 class="accent">Traceable</h2>
-      <p>Every finding carries <span class="mono" style="font-size:15px">file row N</span>. <code>get_source_rows</code> shows the raw rows on request.</p>
-      <p>Totals state the rule that produced them.</p></div>
-    <div class="card"><h2 class="accent">Human approval</h2>
-      <p>Recording the claim and emailing suppliers each stop for a person in TrueForge.</p>
-      <p>Reject one, and nothing is written.</p></div>
-    <div class="card"><h2 class="accent">Guarded actions</h2>
-      <p>The tools re-check the model's arguments and refuse:</p>
-      <ul><li>a claim amount that differs from the run</li><li>an invoice that is not a follow-up item</li><li>a second claim for one run</li><li>a path outside the project</li></ul></div>
-    <div class="card"><h2 class="accent">Stops on bad input</h2>
-      <p>And says why, proposing no action:</p>
-      <ul><li>missing or empty file</li><li>required column missing</li><li>over 1,000 rows</li><li>over half the rows unusable</li></ul></div>
+<section class="s">
+  <h1>Four guards stand between the model and a wrong claim</h1>
+  <div class="guards">
+    <div><h3>Traceable</h3><p>Every finding names its file and row. <code>get_source_rows</code> shows the raw rows, so anyone can check a figure in seconds.</p></div>
+    <div><h3>Approved by a person</h3><p>Recording the claim and emailing suppliers each stop in TrueForge for a decision. Deny, and nothing is written.</p></div>
+    <div><h3>Checked again by the tool</h3><p>The action tools compare the model's arguments with the stored run before doing anything.</p></div>
+    <div><h3>Stops on bad input</h3><ul><li>missing or empty file</li><li>required column missing</li><li>more than 1,000 rows</li><li>more than half the rows unusable</li></ul></div>
   </div>
-  <div class="foot"><span>The ledger and outbox are local mock systems: <span class="mono">workspace/ledger</span>, <span class="mono">workspace/outbox</span></span><span>5 / 6</span></div>
+  <div class="refuse"><b>Refused by the tools, even if the model asks:</b> a claim amount that differs from the reconciled one · an invoice that is not a follow-up item · a second claim on the same run · a file path outside the project · a call without the token</div>
+  <div class="foot"><span>Trust and safety · the ledger and outbox are local mock systems</span><span>5 / 6</span></div>
 </section>
 
 <!-- 6 -->
-<section class="slide">
-  <div class="kicker">Results, models and limits</div>
-  <h1>19 test cases, answers known by construction</h1>
-  <div class="grid2" style="grid-template-columns: 1.2fr 1fr; gap: 40px">
+<section class="s">
+  <h1>19 of 19 test cases right, on both models</h1>
+  <div class="row" style="grid-template-columns:1.25fr 1fr;gap:56px">
     <div>
-      <table>
-        <tr><th>Test (one command each)</th><th class="r">Score</th></tr>
-        <tr><td><code>npm test</code> engine: 4 totals, every status, every row</td><td class="r score">19 / 19</td></tr>
-        <tr><td><code>npm run test:agent</code> on Claude Haiku 4.5<br><span class="muted" style="font-size:15px">54 model calls · 15.5k in / 1.4k out tokens and 14 s per case · about US$0.43 in all</span></td><td class="r score">19 / 19</td></tr>
-        <tr><td><code>npm run test:agent</code> on Gemini Flash-Lite (free)</td><td class="r score">19 / 19</td></tr>
-        <tr><td>MCP tools over HTTP, incl. every refusal</td><td class="r score">13 / 13</td></tr>
+      <table class="res">
+        <tr><th>Check (one command each)</th><th class="n">Score</th></tr>
+        <tr><td>Agent in TrueForge on Claude Haiku 4.5<br><span class="mut" style="font-size:15px">54 model calls · 15.5k tokens in, 1.4k out per case · 273 s in all</span></td><td class="n big">19 / 19</td></tr>
+        <tr><td>Agent in TrueForge on Gemini Flash-Lite<br><span class="mut" style="font-size:15px">56 model calls · 171 s in all</span></td><td class="n big">19 / 19</td></tr>
+        <tr><td>Engine alone: totals, status counts, every row</td><td class="n big">19 / 19</td></tr>
+        <tr><td>MCP tools over HTTP, every refusal</td><td class="n big">13 / 13</td></tr>
       </table>
-      <p class="muted" style="font-size:16px;margin-top:10px">Cases cover every problem type, GST-portal and Tally exports, a 400-invoice month and 3 inputs where the agent must stop. A generator records which problem it planted in which row; <code>RUBRIC.md</code> shows judges how to make new cases.</p>
+      <p class="mut" style="font-size:15px;margin-top:10px">Every problem type, portal and Tally exports, a 393-row month and 3 stop cases. Expected answers come from the generator that planted each problem; <code>RUBRIC.md</code> shows how to build new ones.</p>
     </div>
     <div>
-      <h2>Known limits</h2>
-      <ul style="font-size:18px">
-        <li style="font-size:18px">One month, CSV only, up to 1,000 rows per file</li>
-        <li style="font-size:18px">No credit or debit notes yet (flagged, not matched)</li>
-        <li style="font-size:18px">Does not check tax rates, place of supply or section 17(5) blocked credit</li>
-        <li style="font-size:18px">Ledger and email are mock systems</li>
+      <h3>Known limits</h3>
+      <ul class="limits">
+        <li>One month, CSV only, up to 1,000 rows a file</li>
+        <li>Credit and debit notes are flagged, not matched</li>
+        <li>No check of tax rates, place of supply or section 17(5)</li>
+        <li>Ledger and email are mock systems</li>
       </ul>
-      <p class="muted" style="font-size:15px;margin-top:8px">Reuse: Round 1 TrueForge setup scripts; <code>@modelcontextprotocol/sdk</code>, <code>zod</code>; an AI coding assistant. All data synthetic.</p>
+      <p class="mut" style="font-size:14px;margin-top:12px">Reuse: Round 1 TrueForge setup; MCP SDK, zod; an AI coding assistant. All data synthetic.</p>
     </div>
   </div>
-  <div class="try">Try it on your own case: put the register and 2B CSVs in <code>inputs/&lt;folder&gt;/</code>, then type <code>Reconcile inputs/&lt;folder&gt;</code></div>
-  <div class="foot"><span>github.com/Rithish-2914/gst-recon-agent · brief: docs/brief.pdf</span><span>6 / 6</span></div>
+  <div class="try">Try your own case: put the two CSVs in <code>inputs/&lt;folder&gt;/</code> and type <code>Reconcile inputs/&lt;folder&gt;</code></div>
 </section>
 
 </body>
